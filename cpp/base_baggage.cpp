@@ -177,6 +177,18 @@ void BaseBaggage::PrintState() const
     std::cout << Describe() << "\n";
 }
 
+bool BaseBaggage::operator==(const BaseBaggage& other) const
+{
+    return GetTagNumber() == other.GetTagNumber();
+}
+
+std::ostream& operator<<(std::ostream& out, const BaseBaggage& piece)
+{
+    // Статический выбор оператора — при компиляции по типу ссылки;
+    // внутри — позднее связывание: версия Describe() выбирается по типу объекта.
+    return out << piece.Describe();
+}
+
 const std::string& BaseBaggage::TagIssueDate() const noexcept
 {
     return m_tag->GetIssueDate();

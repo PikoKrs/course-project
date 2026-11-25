@@ -5,6 +5,7 @@
 #include "baggage_tag.hpp"
 
 #include <memory>
+#include <ostream>
 #include <string>
 namespace baggage
 {
@@ -67,6 +68,10 @@ public:
 
     void PrintState() const;
 
+    // Равенство по содержимому: два описания — одно место багажа,
+    // только если совпадает номер бирки (правило 2: бирка уникальна).
+    bool operator==(const BaseBaggage& other) const;
+
 protected:
     explicit BaseBaggage(const std::string& tagNumber, const std::string& issueDate, double weightKg,
                          double dimsSumCm);
@@ -91,5 +96,10 @@ protected:
 private:
     [[nodiscard]] static const char* StatusName(BaggageStatus status) noexcept;
 };
+
+// Оператор вывода для иерархии: свободная функция (оператор не бывает виртуальным),
+// работу поручает виртуальному Describe() — через ссылку на абстрактный класс
+// печатается описание настоящего типа объекта. friend не нужен: Describe() открытый.
+[[nodiscard]] std::ostream& operator<<(std::ostream& out, const BaseBaggage& piece);
 
 } // namespace baggage
