@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("=== ЛР5 ч.2. Полиморфизм: интерфейсы, конфигурирование, исключения (Java) ===");
+        System.out.println("=== ЛР6 ч.2. Статический полиморфизм: перегрузка, обобщения, record вместо операторов (Java) ===");
         System.out.println();
 
         try (BaggageLog log = new BaggageLog("S7-402")) {
@@ -154,6 +154,62 @@ public class Main {
             System.out.println("До сортировки:");
             sortableFlight.printManifest();
             sortableFlight.sortManifestByWeight();
+
+            System.out.println();
+            System.out.println("--- 12. record Rubles: plus/times/compareTo вместо операторов ---");
+            Rubles perKgRate = Rubles.ofRubles(500);
+            Rubles overweightFee = perKgRate.times(3);
+            Rubles oversizeFee = Rubles.ofRubles(2500);
+            Rubles totalFee = overweightFee.plus(oversizeFee);
+            System.out.println("  Сбор за перевес 3 кг: " + overweightFee);
+            System.out.println("  Сбор за негабарит: " + oversizeFee);
+            totalFee = totalFee.plus(new Rubles(100, 0));
+            System.out.println("  Итого со сбором за хранение: " + totalFee);
+            System.out.println("  oversizeFee.compareTo(totalFee) < 0: " + (oversizeFee.compareTo(totalFee) < 0));
+            System.out.println("  overweightFee.equals(new Rubles(1500, 0)): " + overweightFee.equals(new Rubles(1500, 0)));
+            System.out.println("  Акция 3 кг по 250 руб.: " + Rubles.ofRubles(250).times(3));
+            System.out.println("  record сам создаёт equals/hashCode/toString: new Rubles(10, 5) -> " + new Rubles(10, 5));
+
+            System.out.println();
+            System.out.println("--- 13. Перегрузка findBaggage и пакетный доступ (аналог friend) ---");
+            Flight searchFlight = new Flight("S7-211", "Барнаул", "Москва", 3, 80.0);
+            searchFlight.addBaggage(new StandardBaggage("БАГ-240130", "14.11.2026", 21.0, 120.0));
+            searchFlight.addBaggage(new StandardBaggage("БАГ-240131", "14.11.2026", 26.0, 120.0));
+            searchFlight.addBaggage(new StandardBaggage("БАГ-240132", "14.11.2026", 14.0, 120.0));
+
+            Baggage byTag = searchFlight.findBaggage("БАГ-240131");
+            System.out.println("  findBaggage(\"БАГ-240131\") — версия по номеру бирки: " + byTag);
+            Baggage byWeight = searchFlight.findBaggage(25.0);
+            System.out.println("  findBaggage(25.0) — версия по минимальному весу: " + byWeight);
+
+            SortingSystem sorter = new SortingSystem();
+            sorter.printManifestSummary(searchFlight);
+
+            System.out.println();
+            System.out.println("--- 14. Обобщённый метод percent с ограничением <T extends Number> ---");
+            System.out.println("  Заполняемость отсека: " + BaggageMath.percent(60.0, 80.0) + " % (T = Double)");
+            System.out.println("  Доля мест со сбором за перевес: " + BaggageMath.percent(1, 3)
+                    + " % (T = Integer: int упакован)");
+
+            System.out.println();
+            System.out.println("--- 15. Обобщённый класс Batch<T extends Baggage> с обобщённым методом ---");
+            Batch<Baggage> sortingBatch = new Batch<>("Сортировочная партия");
+            Batch<StandardBaggage> checkinBatch = new Batch<>("Партия обычных мест");
+            checkinBatch.add(new StandardBaggage("БАГ-240133", "14.11.2026", 18.0, 120.0));
+            checkinBatch.add(new StandardBaggage("БАГ-240134", "14.11.2026", 27.0, 120.0));
+            System.out.println("  Партия \"" + checkinBatch.getTitle() + "\": мест " + checkinBatch.size()
+                    + ", со сбором за сверхнорматив: " + checkinBatch.countFeeCharged(norm));
+            System.out.println("  checkinBatch.get(1) — StandardBaggage без приведения типа: бирка "
+                    + checkinBatch.get(1).getTagNumber());
+            sortingBatch.takeAll(checkinBatch); // U = StandardBaggage — наследник Baggage
+            // Не компилируется: U = Baggage — не наследник StandardBaggage (ограничение U extends T):
+            // checkinBatch.takeAll(sortingBatch);
+            sortingBatch.add(new OversizeBaggage("БАГ-240135", "14.11.2026", 22.0, 215.0, "лыжи", 170.0));
+            System.out.println("  В общей партии мест разных типов: " + sortingBatch.size()
+                    + ", со сбором: " + sortingBatch.countFeeCharged(norm));
+            for (int i = 0; i < sortingBatch.size(); i++) {
+                System.out.println("    " + sortingBatch.get(i));
+            }
 
             System.out.println();
             System.out.println("  Исключение внутри try-with-resources: журнал закроется при любом исходе");
