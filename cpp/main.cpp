@@ -1,10 +1,13 @@
+#include "baggage_batch.hpp"
 #include "base_baggage.hpp"
 #include "baggage_rule_error.hpp"
 #include "check_in_desk.hpp"
 #include "fee_policies.hpp"
 #include "fragile_baggage.hpp"
 #include "flight.hpp"
+#include "math_utils.hpp"
 #include "oversize_baggage.hpp"
+#include "rubles.hpp"
 #include "sorting_system.hpp"
 #include "standard_baggage.hpp"
 
@@ -27,7 +30,7 @@ int main()
 {
     std::system("chcp 65001 >nul");
 
-    std::cout << "=== ЛР5. Полиморфизм: интерфейсы, конфигурирование, исключения ===\n\n";
+    std::cout << "=== ЛР6. Статический полиморфизм: перегрузка, операторы, шаблоны, концепты ===\n\n";
 
     std::cout << "--- 1. Норма провоза и разбор номера рейса ---\n";
     baggage::BaggageNorm norm;
@@ -211,6 +214,86 @@ int main()
     desk.RegisterPiece(feeProbe);
     desk.SetFeePolicy(std::make_unique<baggage::OversizeFeePolicy>());
     desk.RegisterPiece(feeProbe);
+
+    std::cout << "\n--- 11. Перегрузка методов: Flight::FindBaggage ---\n";
+    baggage::Flight searchFlight{ "S7-211", "Барнаул", "Москва", 3, 80.0 };
+    const std::shared_ptr<baggage::BaseBaggage> searchFirst = std::make_shared<baggage::StandardBaggage>(
+        "БАГ-240120", "10.11.2026", 21.0, 55.0, 40.0, 25.0);
+    const std::shared_ptr<baggage::BaseBaggage> searchSecond = std::make_shared<baggage::StandardBaggage>(
+        "БАГ-240121", "10.11.2026", 26.0, 55.0, 40.0, 25.0);
+    const std::shared_ptr<baggage::BaseBaggage> searchThird = std::make_shared<baggage::StandardBaggage>(
+        "БАГ-240122", "10.11.2026", 14.0, 55.0, 40.0, 25.0);
+    searchFlight.AddBaggage(searchFirst);
+    searchFlight.AddBaggage(searchSecond);
+    searchFlight.AddBaggage(searchThird);
+
+    // Версия по номеру бирки: компилятор выбрал FindBaggage(const std::string&).
+    const baggage::BaseBaggage* byTag = searchFlight.FindBaggage("БАГ-240121");
+    std::cout << "  FindBaggage(\"БАГ-240121\") — версия по номеру бирки:\n    " << *byTag << "\n";
+
+    // Версия по весу: компилятор выбрал FindBaggage(double).
+    const baggage::BaseBaggage* byWeight = searchFlight.FindBaggage(25.0);
+    std::cout << "  FindBaggage(25.0) — версия по минимальному весу:\n    " << *byWeight << "\n";
+    std::cout << "  Вывод через operator<<(ostream&, const BaseBaggage&): оператор выбрал компилятор,\n"
+                 "  описание настоящего типа выбрал виртуальный Describe()\n";
+
+    std::cout << "\n--- 12. Класс Rubles: операторы +, +=, *, <=> ---\n";
+    const baggage::Rubles perKgRate{ 500 };               // ставка сбора за кг перевеса
+    const baggage::Rubles overweightFee = perKgRate * 3;  // 3 кг перевеса у места 26 кг
+    const baggage::Rubles oversizeFee{ 2500 };            // фиксированный сбор за негабарит
+    baggage::Rubles totalFee = overweightFee + oversizeFee;
+    std::cout << "  Сбор за перевес 3 кг: " << overweightFee << "\n";
+    std::cout << "  Сбор за негабарит: " << oversizeFee << "\n";
+    totalFee += baggage::Rubles{ 100 };                   // суточный сбор за хранение
+    std::cout << "  Итого со сбором за хранение: " << totalFee << "\n";
+    std::cout << std::boolalpha;
+    std::cout << "  oversizeFee < totalFee: " << (oversizeFee < totalFee) << "\n";
+    std::cout << "  overweightFee == Rubles{1500}: " << (overweightFee == baggage::Rubles{ 1500 }) << "\n";
+    std::cout << "  Акция 3 * Rubles{250}: " << 3 * baggage::Rubles{ 250 } << "\n";
+    std::cout << "  friend operator<< печатает закрытые копейки: " << baggage::Rubles{ 10, 5 } << "\n";
+
+    std::cout << "\n--- 13. operator== на BaseBaggage (равенство по номеру бирки) ---\n";
+    baggage::StandardBaggage original{ "БАГ-240124", "10.11.2026", 20.0, 55.0, 40.0, 25.0 };
+    baggage::StandardBaggage shallowCopy{ original }; // поверхностная копия делит бирку (ЛР4)
+    baggage::StandardBaggage otherPiece{ "БАГ-240125", "10.11.2026", 20.0, 55.0, 40.0, 25.0 };
+    std::cout << "  Оригинал == поверхностная копия (одна бирка): " << (original == shallowCopy) << "\n";
+    std::cout << "  Оригинал == другое место (другая бирка): " << (original == otherPiece) << "\n";
+    std::cout << "  Оригинал != поверхностная копия: " << (original != shallowCopy) << "\n";
+
+    std::cout << "\n--- 14. Шаблонная функция Percent с концептом Numeric ---\n";
+    const double holdLoadKg = 60.0;
+    const double holdLimitKg = 80.0;
+    std::cout << "  Заполняемость отсека: " << baggage::Percent(holdLoadKg, holdLimitKg)
+              << " % (создана Percent<double>)\n";
+    std::cout << "  Доля мест со сбором за перевес: " << baggage::Percent(1, 3)
+              << " % (создана Percent<int>)\n";
+    // Вызов с недопустимым типом закомментирован: концепт Numeric отклоняет его при компиляции.
+    // baggage::Percent(std::string{ "3" }, std::string{ "12" });
+    // baggage::Percent(baggage::Rubles{ 3 }, baggage::Rubles{ 12 });
+
+    std::cout << "\n--- 15. Шаблонный класс Batch: партия мест багажа ---\n";
+    baggage::Batch<baggage::BaseBaggage> sortingBatch{ "Сортировочная партия" };
+    {
+        baggage::Batch<baggage::StandardBaggage> checkinBatch{ "Партия обычных мест" };
+        checkinBatch.Add(std::make_unique<baggage::StandardBaggage>("БАГ-240126", "10.11.2026", 18.0, 50.0, 40.0, 30.0));
+        checkinBatch.Add(std::make_unique<baggage::StandardBaggage>("БАГ-240127", "10.11.2026", 27.0, 50.0, 40.0, 30.0));
+        std::cout << "  Партия \"" << checkinBatch.Title() << "\": мест " << checkinBatch.Size()
+                  << ", со сбором за сверхнорматив: " << checkinBatch.CountFeeCharged(norm) << "\n";
+        std::cout << "  checkinBatch[1] — StandardBaggage& без dynamic_cast: бирка " << checkinBatch[1].GetTagNumber()
+                  << ", перевес " << checkinBatch[1].GetWeightKg() - norm.GetMaxWeightKg() << " кг\n";
+        sortingBatch.TakeAll(checkinBatch); // U = StandardBaggage — наследник BaseBaggage
+        // Не компилируется: U = BaseBaggage — не наследник StandardBaggage,
+        // ограничение std::derived_from<U, T> шаблонного метода не выполнено.
+        // checkinBatch.TakeAll(sortingBatch);
+    }
+    sortingBatch.Add(std::make_unique<baggage::OversizeBaggage>("БАГ-240128", "10.11.2026", 22.0, 150.0, 40.0, 25.0,
+                                                                "лыжи", 170.0));
+    std::cout << "  В партии \"" << sortingBatch.Title() << "\" мест разных типов: " << sortingBatch.Size()
+              << ", со сбором: " << sortingBatch.CountFeeCharged(norm) << "\n";
+    for (std::size_t i = 0; i < sortingBatch.Size(); ++i)
+    {
+        std::cout << "    " << sortingBatch[i] << "\n";
+    }
 
     std::cout << "\n=== Демонстрация завершена; деструкторы и перемещающие операции — noexcept ===\n";
     return 0;
