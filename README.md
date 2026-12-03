@@ -121,6 +121,33 @@ report/ — отчёты по работам (pdf)
 Стирание типов: в отличие от шаблона C++, `Batch<StandardBaggage>` и `Batch<Baggage>`
 во время работы — один и тот же класс; проверка тела — один раз по ограничению.
 
+## ЛР7 ч.2 — коллекции, Stream API и лямбды Java (ветка lab-07-java)
+
+| Элемент ч. 1 (C++) | Аналог Java | Где и как демонстрируется |
+|---|---|---|
+| `std::array` | массив `T[]` | `excessRates` — ставки сбора за кг перевеса по классам обслуживания (секция 16) |
+| `std::vector<unique_ptr<Base>>` | `ArrayList<Baggage>` | фонд мест: базовый и все производные классы в одной коллекции — Java хранит ссылки, умные указатели не нужны (секция 16) |
+| `std::list` | `LinkedList` | очередь на досмотр: `indexOf` + `add(pos, ...)` — вставка в середину, `remove` — выход из середины (секция 16) |
+| `std::map` | `TreeMap` | `FeeLedger` — ведомость «бирка -> сумма», обход по порядку ключей; `merge(..., Rubles::plus)` вместо `operator[]` с `+=` |
+| `std::span` | `List.subList` | первые два места очереди и первые два сбора — представление части списка без копии (секции 16, 18); прямого аналога `span` в Java нет |
+| `min_element`/`max_element` | `Collections.min/max` | самое лёгкое и самое тяжёлое место, `Comparator.comparingDouble` — какое поле сравнивать (секция 17) |
+| `find`, `find_if` | `indexOf`; `stream().filter(...).findFirst()` | бирка в очереди; первое место со сбором — `Optional` вместо проверки на `end()` (секция 17) |
+| `copy`, `copy_if` | `new ArrayList<>(...)`; `stream().filter(...).toList()` | копия фонда целиком; подборка негабарита ссылками (секция 18) |
+| `remove`, `remove_if` | `remove`; `removeIf` | выход бирки из очереди; хрупкие места убраны из фонда одним вызовом (секции 16, 18) |
+| `sort` | `list.sort(Comparator)` | фонд по весу по компаратору-лямбде (секция 17) |
+| `views::filter` | `stream().filter` | ленивая цепочка: вычисление при `findFirst()`/`toList()` (секции 17, 18) |
+| `transform`, `views::transform` | `stream().map` | сбор по каждому месту фонда в `List<Rubles>` (секция 18) |
+| `any_of` | `stream().anyMatch` | есть ли место тяжелее 32 кг (секция 17) |
+| `std::variant` + `std::visit` | `sealed interface` + `record` + `instanceof` | `FeePayment permits Cash, Card, Waiver` — record-варианты оплаты; обработка цепочкой `instanceof` в `FeePaymentOps` (секция 19); паттерн `switch` — только с Java 21 |
+| лямбда в алгоритме | лямбда-выражение | условия фильтрации, компараторы, `map` — везде лямбды; `Rubles::plus` — ссылка на метод |
+| захват переменной | «эффективно финальные» | лямбда захватила `limitKg` — присваивание после создания не компилируется (закомментировано в секции 20); поле объекта менять можно: `FeeLedger.setAllowance`, лямбда видит новое значение |
+| `std::function` в поле | поле `BiFunction<Baggage, BaggageNorm, Rubles>` | `FeeCalculator` — правило сбора задаётся лямбдой в конструкторе и меняется `setRule` (секция 21) |
+| обобщённая лямбда | обобщённый метод | обобщённых лямбд в Java нет: `BaggageMath.printAll<T>` обслуживает `List<Rubles>` и `LinkedList<String>` (секция 22) |
+
+Сборка: `javac -encoding UTF-8 -d out java/src/baggage/*.java`, запуск:
+`java -Dfile.encoding=UTF-8 -cp out baggage.Main`.
+Эталонный вывод - `console_output_java.txt`.
+
 ## Предметная область
 
 Полное описание — в отчёте по заданию 2: глоссарий, сущности и связи,
