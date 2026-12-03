@@ -116,6 +116,22 @@ report/ — отчёты по работам (pdf)
 Сборка: `cl /nologo /EHsc /utf-8 /std:c++20 cpp\*.cpp /Fe:baggage.exe`, запуск: `chcp 65001`, `baggage.exe`.
 Эталонный вывод — `console_output.txt`.
 
+## ЛР5 ч.2 — полиморфизм Java (ветка lab-05-java)
+
+| Элемент | Где | Как демонстрируется |
+|---|---|---|
+| интерфейсы | `Scannable` (scanBarcode), `FeePolicy` (feeFor, name) | без префикса I — соглашение Java |
+| множественное наследование | `OversizeBaggage extends Baggage implements Scannable` | класс + интерфейс |
+| работа через интерфейс | `SortingSystem` | `instanceof Scannable`; `FragileBaggage` — на ручную обработку |
+| раннее/позднее связывание | секции 9 вывода | `final getTagNumber()` — ранняя привязка; `describe()` с `@Override` — поздняя |
+| динамическое конфигурирование | `CheckInDesk` + `FeePolicy` | `setFeePolicy()`: 1500 → 750 → 2500 руб. |
+| стандартный интерфейс | `Baggage implements Comparable<Baggage>` | `Collections.sort` — манифест по весу |
+| исключения | `BaggageRuleException extends RuntimeException` + `OverweightException`, `CheckinClosedException`, `FlightCapacityException`, `NotClearedException`, `NotOnRouteException`, `DuplicateTagException` | проверки правил бросают |
+| try/catch/finally | `Main.java` | от частного к общему; `finally`; try-with-resources с `BaggageLog` — close() при любом исходе |
+
+Сборка: `javac -encoding UTF-8 -d out java/src/baggage/*.java`, запуск: `java -Dfile.encoding=UTF-8 -cp out baggage.Main`.
+Эталонный вывод - `console_output_java.txt`.
+
 ## ЛР6 — статический полиморфизм C++ (ветка lab-06-cpp)
 
 | Элемент | Где | Как демонстрируется |
@@ -134,7 +150,23 @@ report/ — отчёты по работам (pdf)
 Вызовы с недопустимыми типами закомментированы в `main.cpp` (сообщения компилятора
 приведены в отчёте): концепт отклоняет неподходящий тип сразу на месте вызова.
 
-## ЛР7 — контейнеры, алгоритмы и лямбда-функции C++ (ветка lab-07-cpp)
+## ЛР6 ч.2 — статический полиморфизм Java (ветка lab-06-java)
+
+| Элемент | Где | Как демонстрируется |
+|---|---|---|
+| перегрузка методов | `Flight.findBaggage` | две версии: по номеру бирки (`String`) и по минимальному весу (`double`) (секция 13) |
+| перегруженный конструктор | `Rubles(long, int)` | вызывает канонический конструктор record через `this(...)` |
+| вместо перегрузки операторов | `Rubles` (record) | `plus()`/`times()`/`compareTo()` — деньги в копейках; record сам создаёт equals/hashCode/toString (секция 12) |
+| аналог friend | `Flight.manifestSnapshot()` | метод без модификатора — пакетный доступ; `SortingSystem.printManifestSummary()` читает манифест другого класса (секция 13) |
+| обобщённый метод | `BaggageMath.percent` | `<T extends Number>`: `percent(60.0, 80.0)` и `percent(1, 3)` — int упакован в Integer (секция 14) |
+| обобщённый класс | `Batch<T extends Baggage>` | партия мест багажа; обобщённый метод `takeAll(Batch<U>)` с ограничением `U extends T` |
+| два типа-аргумента | секция 15 | `Batch<Baggage>` и `Batch<StandardBaggage>`; перенос партии обычных мест в общую |
+| ограничение при компиляции | закомментированный вызов в `Main` | `checkinBatch.takeAll(sortingBatch)` — сообщение javac в отчёте |
+
+Стирание типов: в отличие от шаблона C++, `Batch<StandardBaggage>` и `Batch<Baggage>`
+во время работы — один и тот же класс; проверка тела — один раз по ограничению.
+
+## ЛР7 ч.1 — контейнеры, алгоритмы и лямбда-функции C++ (ветка lab-07-cpp)
 
 Стандарт C++20. В коде нет ни одного `new`/`delete` — контейнеры владеют объектами
 сами; там, где есть подходящий алгоритм, ручных циклов нет.
@@ -163,6 +195,32 @@ report/ — отчёты по работам (pdf)
 
 Сборка: `cl /nologo /EHsc /utf-8 /std:c++20 cpp\*.cpp /Fe:baggage.exe`, запуск: `chcp 65001`, `baggage.exe`.
 Эталонный вывод — `console_output.txt`.
+## ЛР7 ч.2 — коллекции, Stream API и лямбды Java (ветка lab-07-java)
+
+| Элемент ч. 1 (C++) | Аналог Java | Где и как демонстрируется |
+|---|---|---|
+| `std::array` | массив `T[]` | `excessRates` — ставки сбора за кг перевеса по классам обслуживания (секция 16) |
+| `std::vector<unique_ptr<Base>>` | `ArrayList<Baggage>` | фонд мест: базовый и все производные классы в одной коллекции — Java хранит ссылки, умные указатели не нужны (секция 16) |
+| `std::list` | `LinkedList` | очередь на досмотр: `indexOf` + `add(pos, ...)` — вставка в середину, `remove` — выход из середины (секция 16) |
+| `std::map` | `TreeMap` | `FeeLedger` — ведомость «бирка -> сумма», обход по порядку ключей; `merge(..., Rubles::plus)` вместо `operator[]` с `+=` |
+| `std::span` | `List.subList` | первые два места очереди и первые два сбора — представление части списка без копии (секции 16, 18); прямого аналога `span` в Java нет |
+| `min_element`/`max_element` | `Collections.min/max` | самое лёгкое и самое тяжёлое место, `Comparator.comparingDouble` — какое поле сравнивать (секция 17) |
+| `find`, `find_if` | `indexOf`; `stream().filter(...).findFirst()` | бирка в очереди; первое место со сбором — `Optional` вместо проверки на `end()` (секция 17) |
+| `copy`, `copy_if` | `new ArrayList<>(...)`; `stream().filter(...).toList()` | копия фонда целиком; подборка негабарита ссылками (секция 18) |
+| `remove`, `remove_if` | `remove`; `removeIf` | выход бирки из очереди; хрупкие места убраны из фонда одним вызовом (секции 16, 18) |
+| `sort` | `list.sort(Comparator)` | фонд по весу по компаратору-лямбде (секция 17) |
+| `views::filter` | `stream().filter` | ленивая цепочка: вычисление при `findFirst()`/`toList()` (секции 17, 18) |
+| `transform`, `views::transform` | `stream().map` | сбор по каждому месту фонда в `List<Rubles>` (секция 18) |
+| `any_of` | `stream().anyMatch` | есть ли место тяжелее 32 кг (секция 17) |
+| `std::variant` + `std::visit` | `sealed interface` + `record` + `instanceof` | `FeePayment permits Cash, Card, Waiver` — record-варианты оплаты; обработка цепочкой `instanceof` в `FeePaymentOps` (секция 19); паттерн `switch` — только с Java 21 |
+| лямбда в алгоритме | лямбда-выражение | условия фильтрации, компараторы, `map` — везде лямбды; `Rubles::plus` — ссылка на метод |
+| захват переменной | «эффективно финальные» | лямбда захватила `limitKg` — присваивание после создания не компилируется (закомментировано в секции 20); поле объекта менять можно: `FeeLedger.setAllowance`, лямбда видит новое значение |
+| `std::function` в поле | поле `BiFunction<Baggage, BaggageNorm, Rubles>` | `FeeCalculator` — правило сбора задаётся лямбдой в конструкторе и меняется `setRule` (секция 21) |
+| обобщённая лямбда | обобщённый метод | обобщённых лямбд в Java нет: `BaggageMath.printAll<T>` обслуживает `List<Rubles>` и `LinkedList<String>` (секция 22) |
+
+Сборка: `javac -encoding UTF-8 -d out java/src/baggage/*.java`, запуск:
+`java -Dfile.encoding=UTF-8 -cp out baggage.Main`.
+Эталонный вывод - `console_output_java.txt`.
 
 ## Предметная область
 
