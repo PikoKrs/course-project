@@ -1,0 +1,427 @@
+<mxfile host="app.diagrams.net" agent="course-project" version="24.7.5" type="device">
+  <diagram id="class-model" name="ClassModel">
+    <mxGraphModel dx="1500" dy="800" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="810" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== Passenger ==================== -->
+        <mxCell id="Passenger" value="Passenger" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="260" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="PassengerA1" value="- lastName : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Passenger">
+          <mxGeometry y="30" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="PassengerA2" value="- firstName : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Passenger">
+          <mxGeometry y="50" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="PassengerA3" value="- document : string {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Passenger">
+          <mxGeometry y="70" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="PassengerL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="Passenger">
+          <mxGeometry y="90" width="260" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="PassengerO1" value="+ HasTicketFor(in f : Flight) : bool {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Passenger">
+          <mxGeometry y="98" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="PassengerO2" value="+ MatchesStub(in p : BaseBaggage, in stub : string) : bool {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=9;" vertex="1" parent="Passenger">
+          <mxGeometry y="118" width="260" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== Ticket ==================== -->
+        <mxCell id="Ticket" value="Ticket" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="250" width="260" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="TicketA1" value="- number : string {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Ticket">
+          <mxGeometry y="30" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="TicketL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="Ticket">
+          <mxGeometry y="50" width="260" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="TicketO1" value="+ Norm() : BaggageNorm {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Ticket">
+          <mxGeometry y="58" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="TicketO2" value="+ Route() : Route {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Ticket">
+          <mxGeometry y="78" width="260" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== BaggageNorm ==================== -->
+        <mxCell id="BaggageNorm" value="BaggageNorm" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="410" width="260" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="NormA1" value="- maxWeightKg : double {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaggageNorm">
+          <mxGeometry y="30" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="NormA2" value="- maxSumDimsCm : double {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaggageNorm">
+          <mxGeometry y="50" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="NormA3" value="- absoluteMaxKg : double = 32 {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaggageNorm">
+          <mxGeometry y="70" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="NormL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="BaggageNorm">
+          <mxGeometry y="90" width="260" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="NormO1" value="+ Allows(in p : BaseBaggage) : bool {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaggageNorm">
+          <mxGeometry y="98" width="260" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="NormO2" value="+ ExceedsAbsolute(in p : BaseBaggage) : bool {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=9;" vertex="1" parent="BaggageNorm">
+          <mxGeometry y="118" width="260" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== Route ==================== -->
+        <mxCell id="Route" value="Route" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="340" y="250" width="250" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="RouteL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="Route">
+          <mxGeometry y="30" width="250" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="RouteO1" value="+ Contains(in f : Flight) : bool {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Route">
+          <mxGeometry y="38" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="RouteO2" value="+ LastAirport() : string {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Route">
+          <mxGeometry y="58" width="250" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== Flight ==================== -->
+        <mxCell id="Flight" value="Flight" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="340" y="420" width="250" height="218" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightA1" value="- number : string {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="30" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightA2" value="- departure : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="50" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightA3" value="- destination : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="70" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightA4" value="- holdCapacity : int {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="90" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightA5" value="- checkInOpen : bool" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="110" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="Flight">
+          <mxGeometry y="130" width="250" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightO1" value="+ Accept(in p : BaseBaggage) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="138" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightO2" value="+ CloseCheckIn() : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="158" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightO3" value="+ Load(in p : BaseBaggage) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="178" width="250" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FlightO4" value="+ FreeHold() : int {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="Flight">
+          <mxGeometry y="198" width="250" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== BaseBaggage (abstract) ==================== -->
+        <mxCell id="BaseBaggage" value="BaseBaggage" style="swimlane;fontStyle=2;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="270" height="302" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseA1" value="# weightKg : double {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="30" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseA2" value="# sumDimsCm : double {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="50" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseA3" value="# status : BaggageStatus" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="70" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseA4" value="# excessPaid : bool" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="90" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="110" width="270" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseO1" value="+ AttachTag() : BaggageTag" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="118" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseO2" value="+ MarkExcessPaid() : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="138" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseO3" value="+ MarkStatus(in next : BaggageStatus) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="158" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseO4" value="+ Issue(in stub : string) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="178" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseO5" value="+ OpenReport(in reason : LossReason) : LossReport" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="198" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseO6" value="+ ExcessFee(in norm : BaggageNorm) : Rubles" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;fontStyle=2;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="218" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseO7" value="+ Describe() : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=2;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="238" width="270" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseL2" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="258" width="270" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseC1" value="{вес ≤ 32 кг; статус — только вперёд (пр. 4, 12)}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;fontStyle=2;fontColor=#555555;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="266" width="270" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="BaseC2" value="{принят, если норма ок или сбор оплачен (пр. 3)}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;fontStyle=2;fontColor=#555555;" vertex="1" parent="BaseBaggage">
+          <mxGeometry y="284" width="270" height="18" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== BaggageTag ==================== -->
+        <mxCell id="BaggageTag" value="BaggageTag" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="970" y="40" width="230" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="TagA1" value="- number : string {readOnly, unique}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaggageTag">
+          <mxGeometry y="30" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="TagA2" value="nextNumber : int = 100000" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="BaggageTag">
+          <mxGeometry y="50" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="TagL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="BaggageTag">
+          <mxGeometry y="70" width="230" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="TagO1" value="+ Matches(in stub : string) : bool {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="BaggageTag">
+          <mxGeometry y="78" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== SortingSystem ==================== -->
+        <mxCell id="SortingSystem" value="SortingSystem" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="970" y="250" width="230" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="SortL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="SortingSystem">
+          <mxGeometry y="30" width="230" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="SortO1" value="+ RouteToLoading(in p : BaseBaggage) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;" vertex="1" parent="SortingSystem">
+          <mxGeometry y="38" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="SortO2" value="+ FindFlight(in t : BaggageTag) : Flight {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;" vertex="1" parent="SortingSystem">
+          <mxGeometry y="58" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== наследники ==================== -->
+        <mxCell id="StandardBaggage" value="StandardBaggage" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="620" y="672" width="240" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="StdL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="StandardBaggage">
+          <mxGeometry y="30" width="240" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="StdO1" value="+ ExcessFee(in norm : BaggageNorm) : Rubles" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;" vertex="1" parent="StandardBaggage">
+          <mxGeometry y="38" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="StdO2" value="+ Describe() : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="StandardBaggage">
+          <mxGeometry y="58" width="240" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="OversizeBaggage" value="OversizeBaggage" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="880" y="672" width="240" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="OvrA1" value="- item : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="OversizeBaggage">
+          <mxGeometry y="30" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OvrL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="OversizeBaggage">
+          <mxGeometry y="50" width="240" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="OvrO1" value="+ ExcessFee(in norm : BaggageNorm) : Rubles" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;" vertex="1" parent="OversizeBaggage">
+          <mxGeometry y="58" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="OvrO2" value="+ Describe() : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="OversizeBaggage">
+          <mxGeometry y="78" width="240" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="FragileBaggage" value="FragileBaggage" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="672" width="240" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="FrgA1" value="- mark : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="FragileBaggage">
+          <mxGeometry y="30" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FrgL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="FragileBaggage">
+          <mxGeometry y="50" width="240" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="FrgO1" value="+ ExcessFee(in norm : BaggageNorm) : Rubles" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=10;" vertex="1" parent="FragileBaggage">
+          <mxGeometry y="58" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="FrgO2" value="+ Describe() : string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="FragileBaggage">
+          <mxGeometry y="78" width="240" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LossReport ==================== -->
+        <mxCell id="LossReport" value="LossReport" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;resizeParentMax=0;collapsible=0;marginBottom=0;html=1;fontSize=12;swimlaneFillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="560" width="230" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="LossA1" value="- number : string {readOnly}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="LossReport">
+          <mxGeometry y="30" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="LossA2" value="- reason : LossReason" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="LossReport">
+          <mxGeometry y="50" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="LossA3" value="- open : bool" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="LossReport">
+          <mxGeometry y="70" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="LossL1" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;html=1;" vertex="1" parent="LossReport">
+          <mxGeometry y="90" width="230" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="LossO1" value="+ Close() : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="LossReport">
+          <mxGeometry y="98" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="LossO2" value="+ IsOpen() : bool {query}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="LossReport">
+          <mxGeometry y="118" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== Связи ==================== -->
+        <!-- Passenger композиция Ticket -->
+        <mxCell id="ePT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=diamond;startFill=1;endArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#333333;" edge="1" parent="1" source="Passenger" target="Ticket">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ePTs" value="1&#10;владелец" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="ePT">
+          <mxGeometry x="-0.85" relative="1" as="geometry"><mxPoint x="16" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="ePTt" value="1&#10;билет" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="ePT">
+          <mxGeometry x="0.85" relative="1" as="geometry"><mxPoint x="16" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Ticket композиция BaggageNorm -->
+        <mxCell id="eTN" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=diamond;startFill=1;endArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#333333;" edge="1" parent="1" source="Ticket" target="BaggageNorm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eTNs" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eTN">
+          <mxGeometry x="-0.85" relative="1" as="geometry"><mxPoint x="12" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="eTNt" value="1&#10;норма" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eTN">
+          <mxGeometry x="0.85" relative="1" as="geometry"><mxPoint x="18" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Ticket композиция Route -->
+        <mxCell id="eTR" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=diamond;startFill=1;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.62;strokeColor=#333333;" edge="1" parent="1" source="Ticket" target="Route">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eTRs" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eTR">
+          <mxGeometry x="-0.8" relative="1" as="geometry"><mxPoint x="0" y="-10" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="eTRt" value="1&#10;маршрут" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eTR">
+          <mxGeometry x="0.8" relative="1" as="geometry"><mxPoint x="0" y="-12" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Route агрегация Flight -->
+        <mxCell id="eRF" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=diamond;startFill=0;endArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#333333;" edge="1" parent="1" source="Route" target="Flight">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eRFs" value="0..*&#10;маршруты" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eRF">
+          <mxGeometry x="-0.85" relative="1" as="geometry"><mxPoint x="24" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="eRFt" value="1..*&#10;этапы {ordered}" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eRF">
+          <mxGeometry x="0.85" relative="1" as="geometry"><mxPoint x="38" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Passenger композиция BaseBaggage -->
+        <mxCell id="ePB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=diamond;startFill=1;endArrow=none;exitX=1;exitY=0.36;entryX=0;entryY=0.17;strokeColor=#333333;" edge="1" parent="1" source="Passenger" target="BaseBaggage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ePBs" value="1&#10;владелец" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="ePB">
+          <mxGeometry x="-0.85" relative="1" as="geometry"><mxPoint x="0" y="-14" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="ePBt" value="0..*&#10;места" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="ePB">
+          <mxGeometry x="0.85" relative="1" as="geometry"><mxPoint x="0" y="-14" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Flight агрегация BaseBaggage -->
+        <mxCell id="eFB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=diamond;startFill=0;endArrow=open;endSize=8;exitX=0.08;exitY=0;entryX=0;entryY=0.28;strokeColor=#333333;" edge="1" parent="1" source="Flight" target="BaseBaggage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="345" />
+              <mxPoint x="615" y="345" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eFBs" value="1&#10;рейс" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eFB">
+          <mxGeometry x="-0.55" relative="1" as="geometry"><mxPoint x="-18" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="eFBt" value="0..*&#10;манифест" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eFB">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint x="0" y="14" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- BaseBaggage композиция BaggageTag -->
+        <mxCell id="eBT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=diamond;startFill=1;endArrow=none;exitX=1;exitY=0.2;entryX=0;entryY=0.62;strokeColor=#333333;" edge="1" parent="1" source="BaseBaggage" target="BaggageTag">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eBTs" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eBT">
+          <mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint x="0" y="-10" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="eBTt" value="1&#10;бирка" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eBT">
+          <mxGeometry x="0.7" relative="1" as="geometry"><mxPoint x="0" y="-12" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- SortingSystem направленная ассоциация BaseBaggage -->
+        <mxCell id="eSB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=open;endSize=8;exitX=0;exitY=0.5;entryX=1;entryY=0.86;strokeColor=#333333;" edge="1" parent="1" source="SortingSystem" target="BaseBaggage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="289" />
+              <mxPoint x="940" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eSBs" value="1&#10;сортировка" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eSB">
+          <mxGeometry x="-0.5" relative="1" as="geometry"><mxPoint x="0" y="14" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="eSBt" value="0..*&#10;места" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eSB">
+          <mxGeometry x="0.8" relative="1" as="geometry"><mxPoint x="0" y="-12" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- BaseBaggage направленная ассоциация LossReport -->
+        <mxCell id="eBL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=open;endSize=8;exitX=1;exitY=0.64;entryX=0.5;entryY=0;strokeColor=#333333;" edge="1" parent="1" source="BaseBaggage" target="LossReport">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1515" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eBLs" value="1&#10;место" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eBL">
+          <mxGeometry x="-0.85" relative="1" as="geometry"><mxPoint x="0" y="-12" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="eBLt" value="0..1&#10;открытый акт" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="eBL">
+          <mxGeometry x="0.6" relative="1" as="geometry"><mxPoint x="40" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Обобщение: наследники -> BaseBaggage (дерево с общим стволом) -->
+        <mxCell id="gStd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#333333;" edge="1" parent="1" source="StandardBaggage" target="BaseBaggage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="650" />
+              <mxPoint x="775" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gOvr" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#333333;" edge="1" parent="1" source="OversizeBaggage" target="BaseBaggage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="650" />
+              <mxPoint x="775" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gFrg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;strokeColor=#333333;" edge="1" parent="1" source="FragileBaggage" target="BaseBaggage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="650" />
+              <mxPoint x="775" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== Примечания-ограничения ==================== -->
+        <mxCell id="noteRule8" value="{место назначается только на рейсы маршрута билета пассажира — правило 8}" style="shape=note;size=14;whiteSpace=wrap;html=1;fontSize=10;strokeColor=#666666;fillColor=#FFF2CC;" vertex="1" parent="1">
+          <mxGeometry x="390" y="140" width="210" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="noteRule8Link" style="html=1;endArrow=none;dashed=1;strokeColor=#999999;exitX=1;exitY=0.5;entryX=0;entryY=0.35;" edge="1" parent="1" source="noteRule8" target="eFB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="noteRule11" value="{не более одного открытого акта о розыске; акт закрывается после выдачи или доставки — правило 11}" style="shape=note;size=14;whiteSpace=wrap;html=1;fontSize=10;strokeColor=#666666;fillColor=#FFF2CC;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="730" width="230" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="noteRule11Link" style="html=1;endArrow=none;dashed=1;strokeColor=#999999;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="noteRule11" target="LossReport">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
