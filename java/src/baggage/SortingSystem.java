@@ -26,4 +26,19 @@ public class SortingSystem {
             routeToLoading(piece);
         }
     }
+
+    /**
+     * Читает манифест через пакетный метод Flight.manifestSnapshot():
+     * в C++ для этого понадобился бы friend, в Java достаточно пакета.
+     */
+    public void printManifestSummary(Flight flight) {
+        int total = 0;
+        double weight = 0.0;
+        for (Baggage piece : flight.manifestSnapshot()) {
+            total++;
+            weight += piece.getWeightKg();
+        }
+        System.out.println("[Сортировка] Сводка манифеста рейса " + flight.getNumber() + " (пакетный доступ): мест "
+                + total + ", суммарный вес " + weight + " кг");
+    }
 }

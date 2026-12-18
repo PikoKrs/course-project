@@ -118,6 +118,35 @@ public class Flight {
                 + ": рейс " + number + " входит в маршрут билета");
     }
 
+    /** Перегрузка: поиск места в манифесте по номеру бирки. */
+    public Baggage findBaggage(String tagNumber) {
+        for (Baggage piece : manifest) {
+            if (piece.getTagNumber().equals(tagNumber)) {
+                return piece;
+            }
+        }
+        return null;
+    }
+
+    /** Перегрузка: поиск первого места тяжелее заданного веса. */
+    public Baggage findBaggage(double minWeightKg) {
+        for (Baggage piece : manifest) {
+            if (piece.getWeightKg() > minWeightKg) {
+                return piece;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Пакетный доступ — ближайший аналог friend: метод без модификатора виден
+     * всем классам пакета baggage. Доступ открывается не одной функции, как
+     * friend в C++, а сразу всей группе классов пакета.
+     */
+    List<Baggage> manifestSnapshot() {
+        return java.util.Collections.unmodifiableList(manifest);
+    }
+
     private double loadedWeightKg() {
         double total = 0.0;
         for (Baggage piece : manifest) {
