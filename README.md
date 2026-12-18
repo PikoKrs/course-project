@@ -19,7 +19,9 @@ report/ — отчёты по работам (pdf)
 
 ### C++ (MSVC, x64 Native Tools Command Prompt)
 
-    cl /nologo /EHsc /utf-8 /std:c++17 cpp\*.cpp /Fe:baggage.exe
+Начиная с ЛР6 — стандарт C++20 (оператор `<=>`, концепты):
+
+    cl /nologo /EHsc /utf-8 /std:c++20 cpp\*.cpp /Fe:baggage.exe
     baggage.exe
 
 Перед запуском переключите консоль в UTF-8, чтобы русский вывод читался:
@@ -28,7 +30,7 @@ report/ — отчёты по работам (pdf)
 
 ### C++ (MinGW g++)
 
-    g++ -std=c++17 -Wall cpp\*.cpp -o baggage
+    g++ -std=c++20 -Wall cpp\*.cpp -o baggage
     ./baggage
 
 ### Java (JDK)
@@ -111,7 +113,7 @@ report/ — отчёты по работам (pdf)
 | try/catch | `main.cpp` | от частного к общему, перехват по `const&`, видно успех и перехват; без `catch (...)` |
 | noexcept | деструкторы и move-операции | помечены явно |
 
-Сборка: `cl /nologo /EHsc /utf-8 /std:c++17 cpp\*.cpp /Fe:baggage.exe`, запуск: `chcp 65001`, `baggage.exe`.
+Сборка: `cl /nologo /EHsc /utf-8 /std:c++20 cpp\*.cpp /Fe:baggage.exe`, запуск: `chcp 65001`, `baggage.exe`.
 Эталонный вывод — `console_output.txt`.
 
 ## ЛР5 ч.2 — полиморфизм Java (ветка lab-05-java)
@@ -129,6 +131,24 @@ report/ — отчёты по работам (pdf)
 
 Сборка: `javac -encoding UTF-8 -d out java/src/baggage/*.java`, запуск: `java -Dfile.encoding=UTF-8 -cp out baggage.Main`.
 Эталонный вывод - `console_output_java.txt`.
+
+## ЛР6 — статический полиморфизм C++ (ветка lab-06-cpp)
+
+| Элемент | Где | Как демонстрируется |
+|---|---|---|
+| перегрузка методов | `Flight::FindBaggage` | две версии: по номеру бирки (`const std::string&`) и по минимальному весу (`double`); компилятор выбирает по типу аргумента (секции 11) |
+| класс-значение с операторами | `rubles.hpp` | `Rubles` — денежная сумма в копейках: `+`/`+=`, `*` с обеих сторон (`rate * 3` и `3 * rate`), `operator<=>` = default даёт все шесть сравнений (секция 12) |
+| составной и бинарный оператор | `Rubles` | `+=` — метод (меняет объект), `+` и `*` — свободные функции-друзья (новая сумма) |
+| friend | `operator<<(ostream&, Rubles)` | доступ к закрытым копейкам; класс сам объявляет друга — инкапсуляция не нарушена |
+| вывод иерархии | `operator<<(ostream&, const BaseBaggage&)` | свободная функция поручает работу виртуальному `Describe()` — печатается настоящий тип (секции 11, 15) |
+| operator== | `BaseBaggage::operator==` | места равны, если совпадает номер бирки (правило 2); `operator!=` выводится компилятором из `==` (секция 13) |
+| шаблонная функция | `math_utils.hpp` | `Percent<T>` (заполняемость отсека, доля мест со сбором); ограничение концептом `Numeric = std::integral \|\| std::floating_point` (секция 14) |
+| шаблонный класс | `baggage_batch.hpp` | `Batch<T>` — партия мест багажа, ограничение `std::derived_from<T, BaseBaggage>`; обычные методы (`Add`, `Size`, `operator[]`, `CountFeeCharged`, `ReleaseAll`) + шаблонный метод `TakeAll<U>` с ограничением `std::derived_from<U, T>` |
+| два типа-аргумента | секция 15 | `Batch<BaseBaggage>` и `Batch<StandardBaggage>`; `sortingBatch.TakeAll(checkinBatch)` — перенос партии обычных мест в общую |
+| концепты отклоняют тип при компиляции | закомментированные вызовы в `main.cpp` | `Percent(std::string...)`, `Percent(Rubles...)`, `checkinBatch.TakeAll(sortingBatch)` — с текстами ошибок MSVC в отчёте |
+
+Вызовы с недопустимыми типами закомментированы в `main.cpp` (сообщения компилятора
+приведены в отчёте): концепт отклоняет неподходящий тип сразу на месте вызова.
 
 ## ЛР6 ч.2 — статический полиморфизм Java (ветка lab-06-java)
 

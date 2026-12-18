@@ -144,6 +144,30 @@ void Flight::Assign(BaseBaggage& piece, const std::string& ticketRoute) const
               << ": рейс " << m_number << " входит в маршрут билета\n";
 }
 
+const BaseBaggage* Flight::FindBaggage(const std::string& tagNumber) const
+{
+    for (const std::weak_ptr<BaseBaggage>& entry : m_manifest)
+    {
+        if (const std::shared_ptr<BaseBaggage> piece = entry.lock(); piece && piece->GetTagNumber() == tagNumber)
+        {
+            return piece.get();
+        }
+    }
+    return nullptr;
+}
+
+const BaseBaggage* Flight::FindBaggage(double minWeightKg) const
+{
+    for (const std::weak_ptr<BaseBaggage>& entry : m_manifest)
+    {
+        if (const std::shared_ptr<BaseBaggage> piece = entry.lock(); piece && piece->GetWeightKg() > minWeightKg)
+        {
+            return piece.get();
+        }
+    }
+    return nullptr;
+}
+
 void Flight::PrintManifest() const
 {
     std::cout << "[Рейс] Манифест рейса " << m_number << " (" << m_fromAirport << " -> " << m_toAirport << "): мест "

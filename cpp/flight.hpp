@@ -23,6 +23,12 @@ public:
     void LoadManifest();
     void Assign(BaseBaggage& piece, const std::string& ticketRoute) const;
 
+    // Перегрузка: поиск места в манифесте по номеру бирки.
+    [[nodiscard]] const BaseBaggage* FindBaggage(const std::string& tagNumber) const;
+
+    // Перегрузка: поиск первого места, которое тяжелее заданного веса.
+    [[nodiscard]] const BaseBaggage* FindBaggage(double minWeightKg) const;
+
     static void ParseNumber(const std::string& raw);
 
     [[nodiscard]] const std::string& GetNumber() const noexcept
