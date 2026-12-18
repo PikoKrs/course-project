@@ -33,8 +33,8 @@ report/ — отчёты по работам (pdf)
 
 ### Java (JDK)
 
-    javac -encoding UTF-8 -d out java/src/baggage/*.java
-    java -Dfile.encoding=UTF-8 -cp out baggage.Main
+    javac -d out java/src/baggage/*.java
+    java -cp out baggage.Main
 
 ## ЛР2 — классы, агрегация и композиция (ветка lab-02)
 
@@ -54,40 +54,65 @@ report/ — отчёты по работам (pdf)
 
 Эталонный вывод программы — `console_output.txt`.
 
-## ЛР3 ч.1 — перенос на Java (ветка lab-03-java)
+## ЛР3 ч.2 — умные указатели C++ (ветка lab-03-cpp)
 
-Классы (папка `java/src/baggage/`, package `baggage`, один класс — один файл):
+Начиная с этой работы в C++-проекте используются только умные указатели;
+`new`/`delete` в коде нет.
 
-| Класс | Файл | Связь | Ответственность |
-|---|---|---|---|
-| `BaggageTag` | `BaggageTag.java` | часть места (композиция: место создаёт бирку в своём конструкторе и наружу не отдаёт) | уникальный номер, дата оформления, сверка с отрывной частью (правила 2, 10) |
-| `BaggageStatus` | `BaggageStatus.java` | — | enum статусов места багажа: описание и признак проблемного статуса (правило 12) |
-| `BaggagePiece` | `BaggagePiece.java` | целое для бирки | вес, габариты, статус; приём (правило 4); состояние — переопределённый `toString()` |
-| `Flight` | `Flight.java` | агрегация: `List<BaggagePiece>` из созданных снаружи мест | вместимость (правило 7), закрытие регистрации (правило 9) |
-| `BaggageLog` | `BaggageLog.java` | — | журнал обработки, `AutoCloseable`: освобождение ресурса через try-with-resources |
-| `Main` | `Main.java` | — | демонстрация: сценарий приёма, ссылки и копии, сборщик мусора (WeakReference + System.gc()) |
+| Где | Владение | Почему |
+|---|---|---|
+| места багажа в `main` | `std::shared_ptr<BaggagePiece>` (`make_shared`) | единый владелец — стойка/пассажир; при выдаче место передаётся по общему владению |
+| манифест рейса (`Flight`) | `std::vector<std::weak_ptr<BaggagePiece>>` | агрегация: рейс местами не владеет, перед использованием — `lock()` с проверкой |
+| короткоживущие места | `std::unique_ptr<BaggagePiece>` (`make_unique`) | владелец один; уничтожение при выходе из блока; передача владения через `std::move` |
+| массивы | `std::vector<BaggagePiece>` и `std::vector<std::unique_ptr<BaggagePiece>>` | вместо `new[]`/`delete[]` |
+| бирка в месте | поле-объект по значению (не менялось с ЛР2) | композиция — самый надёжный вид владения |
 
-Эталонный вывод Java-программы — `console_output_java.txt`.
+Демонстрация (`cpp/main.cpp`): те же проверки правил, что и в ЛР2, плюс
+`use_count()` при копировании/уничтожении `shared_ptr`, `std::move` с пустым
+исходным указателем, `lock()` по живому и уничтоженному месту.
 
-## ЛР4 ч.2 — наследование на Java (ветка lab-04-java)
+Эталонный вывод C++-программы — `console_output.txt`.
 
-Иерархия (`java/src/baggage/`): `abstract Baggage` → `StandardBaggage`,
-`OversizeBaggage`, `final FragileBaggage`; `BaggageNorm`, `EquipmentSpec`.
+## ЛР4 — наследование C++ (ветка lab-04-cpp)
+
+Иерархия (папка `cpp/`): `BaseBaggage` (абстрактный) → `StandardBaggage`,
+`OversizeBaggage`, `FragileBaggage` (final); норма провоза — `BaggageNorm`,
+спецификация негабарита — `EquipmentSpec`.
 
 | Элемент | Где | Как демонстрируется |
 |---|---|---|
-| abstract + protected | `Baggage`: `protected final BaggageTag tag`, поля веса/статуса | наследники используют в `excessFee`/`describe` |
-| `super(...)` | конструкторы наследников | вызов конструктора базы, порядок виден по выводу |
-| переопределение | `StandardBaggage.describe()` через `super.describe()`; `OversizeBaggage`/`FragileBaggage` — без | дополнение vs замена |
-| final | `final class FragileBaggage` | запрет наследования |
-| поверхностная копия | `StandardBaggage(StandardBaggage other)` | копия делит бирку: номера совпадают, правило 2 нарушено |
-| глубокая копия | `OversizeBaggage(OversizeBaggage other)` | новая бирка (генератор) и новая спецификация |
-| this | `equals`, конструктор копирования | сравнение ссылок, обращение к своим полям |
-| статическое поле и метод | `BaggageTag.nextNumber`, `generateNumber()` | генератор уникальных номеров бирок |
-| equals/hashCode | `Baggage` | места равны, если совпадает номер бирки |
-| демонстрация | `Main.java` | список `Baggage` из наследников, полиморфные сборы |
+| абстрактный класс | `BaseBaggage` | чисто виртуальные `ExcessFee()` и `Clone()`; создание объекта невозможно |
+| protected | поля `m_tag`, `m_weightKg`, `m_dimsSumCm`, `m_status`, доступ наследников | наследники используют в `ExcessFee`/`Describe`, наружу не отдаются |
+| конструкторы | база → наследник в списке инициализации | по выводу: сначала `[Базовый]`, затем наследник |
+| виртуальный деструктор | `virtual ~BaseBaggage` | уничтожение через `unique_ptr<BaseBaggage>`: деструктор наследника, затем базы |
+| поверхностная копия | `StandardBaggage` (правило нуля) | копия делит `shared_ptr<BaggageTag>`: номера бирок совпадают, правило 2 нарушено |
+| глубокая копия | `OversizeBaggage` (правило пяти: copy/move/assign) + виртуальный `Clone()` | у копии новая бирка (генератор номеров) и собственная спецификация |
+| переопределение | `StandardBaggage::Describe()` вызывает `BaseBaggage::Describe()`, остальные — без | дополнение vs замена |
+| final | `FragileBaggage final` | запрет наследования хрупкого места |
+| строки | `Flight::ParseNumber` | `find`, `substr`, сравнение, конкатенация на номере рейса |
+| this | `OversizeBaggage::operator=` | защита самоприсваивания, возврат `*this` |
+| статические члены | `BaggageTag::GenerateNumber()` | статический счётчик, уникальные номера бирок (правило 2) |
+| демонстрация | `cpp/main.cpp` | массив `unique_ptr<BaseBaggage>`, приёмка через базовый указатель, полиморфные сборы |
 
-Эталонный вывод Java-программы — `console_output_java.txt`.
+Эталонный вывод C++-программы — `console_output.txt`.
+
+## ЛР5 — полиморфизм C++ (ветка lab-05-cpp)
+
+| Элемент | Где | Как демонстрируется |
+|---|---|---|
+| интерфейс `IScannable` (только чисто виртуальные + virtual dtor) | `is_scannable.hpp` | контракт «место можно просканировать по штрих-коду» |
+| реализация интерфейса двумя классами | `StandardBaggage`, `OversizeBaggage` | оба умеют `ScanBarcode()` |
+| множественное наследование | `OversizeBaggage : BaseBaggage, IScannable` | абстрактный класс из ЛР4 + интерфейс |
+| работа через интерфейс | `SortingSystem::RouteToLoading` | не знает конкретных классов, только `IScannable` |
+| `dynamic_cast` | `SortingSystem` | только реализующие `IScannable` места уходят на загрузку, `FragileBaggage` — на ручную обработку |
+| раннее/позднее связывание | секция 3 вывода | невиртуальный `GetWeightKg()` vs виртуальный `Describe()` через `BaseBaggage&` |
+| динамическое конфигурирование | `CheckInDesk` + `IFeePolicy` | стойка хранит `unique_ptr<IFeePolicy>`, `SetFeePolicy()` меняет сбор на ходу: 1500 → 750 → 2500 руб. |
+| исключения | `baggage_rule_error.hpp` | `BaggageRuleError : std::logic_error` + `OverweightError`, `FlightCapacityError`, `NotClearedError`, `CheckinClosedError`, `NotOnRouteError`, `DuplicateTagError` |
+| try/catch | `main.cpp` | от частного к общему, перехват по `const&`, видно успех и перехват; без `catch (...)` |
+| noexcept | деструкторы и move-операции | помечены явно |
+
+Сборка: `cl /nologo /EHsc /utf-8 /std:c++17 cpp\*.cpp /Fe:baggage.exe`, запуск: `chcp 65001`, `baggage.exe`.
+Эталонный вывод — `console_output.txt`.
 
 ## ЛР5 ч.2 — полиморфизм Java (ветка lab-05-java)
 

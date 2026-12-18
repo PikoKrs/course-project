@@ -1,6 +1,9 @@
 #include "baggage_tag.hpp"
 
 #include <iostream>
+#include <set>
+
+#include "baggage_rule_error.hpp"
 
 namespace baggage
 {
@@ -18,20 +21,35 @@ BaggageTag::BaggageTag(const std::string& number, const std::string& issueDate)
 {
     if (m_number.empty())
     {
-        std::cout << "[Бирка] Отказ: номер бирки не может быть пустым (правило 2)\n";
-        m_number  = "000000";
-        m_issueDate = "-";
-        std::cout << "[Бирка] Выдана временная бирка 000000 (номер не присвоен)\n";
+        throw DuplicateTagError{ "номер бирки не может быть пустым" };
     }
-    else
+
+    static std::set<std::string> s_issuedNumbers;
+    if (!s_issuedNumbers.insert(m_number).second)
     {
-        std::cout << "[Бирка] Оформлена бирка " << m_number << " (дата " << m_issueDate << ")\n";
+        throw DuplicateTagError{ "номер бирки " + m_number + " уже выдан, номера бирок не повторяются" };
     }
+
+    std::cout << "[Бирка] Оформлена бирка " << m_number << " (дата " << m_issueDate << ")\n";
 }
 
 BaggageTag::~BaggageTag()
 {
     std::cout << "[Бирка] Бирка " << m_number << " уничтожена\n";
+}
+
+std::string BaggageTag::GenerateNumber()
+{
+    static int s_nextNumber = 240110;
+    const std::string number = "БАГ-" + std::to_string(s_nextNumber);
+    ++s_nextNumber;
+    return number;
+}
+
+void BaggageTag::ChangeIssueDate(const std::string& issueDate)
+{
+    m_issueDate = issueDate;
+    std::cout << "[Бирка] Бирка " << m_number << " переоформлена на дату " << m_issueDate << "\n";
 }
 
 bool BaggageTag::VerifyAgainstStub(const std::string& stubNumber) const

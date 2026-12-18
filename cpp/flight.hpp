@@ -1,10 +1,10 @@
-#pragma once
+﻿#pragma once
 
-#include "baggage_piece.hpp"
+#include "base_baggage.hpp"
 
+#include <memory>
 #include <string>
 #include <vector>
-
 namespace baggage
 {
 
@@ -17,9 +17,13 @@ public:
     Flight& operator=(const Flight&) = delete;
     ~Flight();
 
-    bool AddBaggage(BaggagePiece& piece);
+    void AddBaggage(const std::shared_ptr<BaseBaggage>& piece);
     bool RemoveBaggage(const std::string& tagNumber);
     void CloseCheckIn();
+    void LoadManifest();
+    void Assign(BaseBaggage& piece, const std::string& ticketRoute) const;
+
+    static void ParseNumber(const std::string& raw);
 
     [[nodiscard]] const std::string& GetNumber() const noexcept
     {
@@ -42,7 +46,7 @@ private:
     int m_capacityPlaces;
     double m_maxTotalWeightKg;
     bool m_checkInClosed;
-    std::vector<BaggagePiece*> m_manifest;
+    std::vector<std::weak_ptr<BaseBaggage>> m_manifest;
 };
 
 } // namespace baggage
