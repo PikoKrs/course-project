@@ -1,123 +1,102 @@
-#include "baggage_piece.hpp"
+﻿#include "base_baggage.hpp"
+#include "fragile_baggage.hpp"
 #include "flight.hpp"
+#include "oversize_baggage.hpp"
+#include "standard_baggage.hpp"
 
 #include <cstdlib>
 #include <iostream>
+#include <memory>
+#include <vector>
 
 int main()
 {
     std::system("chcp 65001 >nul");
 
-    std::cout << "=== ЛР2. Сценарий 1: приём багажа на рейс ===\n\n";
+    std::cout << "=== ЛР4. Наследование: иерархия мест багажа ===\n\n";
 
-    std::cout << "--- 1. Рейс и приём мест в норме ---\n";
-    baggage::Flight flight{ "S7-402", "Барнаул", "Москва", 2, 40.0 };
+    std::cout << "--- 1. Норма провоза и разбор строки номера рейса ---\n";
+    baggage::BaggageNorm norm;
+    baggage::Flight::ParseNumber("S7-402");
+    baggage::Flight::ParseNumber("SU-1406");
 
-    baggage::BaggagePiece first{ "БАГ-240001", "27.09.2026", 23.5, 55.0, 38.0, 22.0 };
-    first.AcceptAtCheckIn();
-    flight.AddBaggage(first);
+    std::cout << "\n--- 2. Приёмка рейса: массив unique_ptr<BaseBaggage> ---\n";
+    std::cout << "Порядок конструирования: конструктор базы, затем наследника\n";
+    std::vector<std::unique_ptr<baggage::BaseBaggage>> loadout;
+    loadout.push_back(std::make_unique<baggage::StandardBaggage>("БАГ-240100", "28.10.2026", 18.0, 55.0, 38.0, 22.0));
+    loadout.push_back(std::make_unique<baggage::StandardBaggage>("БАГ-240101", "28.10.2026", 26.0, 60.0, 40.0, 25.0));
+    loadout.push_back(
+        std::make_unique<baggage::OversizeBaggage>("БАГ-240102", "28.10.2026", 22.0, 150.0, 40.0, 25.0, "велосипед",
+                                                   180.0));
+    loadout.push_back(std::make_unique<baggage::FragileBaggage>("БАГ-240103", "28.10.2026", 12.0, 45.0, 35.0, 25.0));
 
-    baggage::BaggagePiece second{ "БАГ-240002", "27.09.2026", 18.0, 60.0, 40.0, 25.0 };
-    second.AcceptAtCheckIn();
-    flight.AddBaggage(second);
+    std::cout << "\nПриём на стойке через указатель на базовый класс (сбор зависит от типа места):\n";
+    for (const std::unique_ptr<baggage::BaseBaggage>& piece : loadout)
+    {
+        piece->AcceptAtCheckIn(norm);
+    }
 
-    std::cout << "\n--- 2. Нарушение правила 7: суммарный вес ---\n";
-    baggage::BaggagePiece third{ "БАГ-240003", "27.09.2026", 20.0, 45.0, 35.0, 25.0 };
-    third.AcceptAtCheckIn();
-    flight.AddBaggage(third);
+    std::cout << "\n--- 3. Полиморфное Describe через базовый класс ---\n";
+    for (const std::unique_ptr<baggage::BaseBaggage>& piece : loadout)
+    {
+        std::cout << "- " << piece->Describe() << "\n";
+    }
 
-    baggage::BaggagePiece thirdLight{ "БАГ-240004", "27.09.2026", 1.5, 30.0, 20.0, 15.0 };
-    thirdLight.AcceptAtCheckIn();
-    flight.AddBaggage(thirdLight);
-
-    std::cout << "\n--- 3. Нарушение правила 4: перевес 35 кг ---\n";
-    baggage::BaggagePiece heavy{ "БАГ-240005", "27.09.2026", 35.0, 60.0, 45.0, 30.0 };
-    heavy.AcceptAtCheckIn();
-
-    std::cout << "\n--- 4. Нарушение правила 7: манифест заполнен ---\n";
-    baggage::BaggagePiece fourth{ "БАГ-240006", "27.09.2026", 9.0, 40.0, 30.0, 20.0 };
-    fourth.AcceptAtCheckIn();
-    flight.AddBaggage(fourth);
-
-    std::cout << "\n--- 5. Нарушение правила 9: регистрация закрыта ---\n";
-    flight.CloseCheckIn();
-    baggage::BaggagePiece late{ "БАГ-240007", "27.09.2026", 12.0, 50.0, 40.0, 30.0 };
-    late.AcceptAtCheckIn();
-    flight.AddBaggage(late);
-
-    std::cout << "\n--- 6. Манифест рейса после приёма ---\n";
+    std::cout << "\n--- 4. Рейс: манифест из мест на shared_ptr (weak_ptr — агрегация) ---\n";
+    baggage::Flight flight{ "S7-402", "Барнаул", "Москва", 4, 80.0 };
+    std::shared_ptr<baggage::BaseBaggage> checkedFirst = std::make_shared<baggage::StandardBaggage>(
+        baggage::BaggageTag::GenerateNumber(), "28.10.2026", 19.5, 50.0, 40.0, 20.0);
+    std::shared_ptr<baggage::BaseBaggage> checkedSecond = std::make_shared<baggage::StandardBaggage>(
+        baggage::BaggageTag::GenerateNumber(), "28.10.2026", 23.0, 55.0, 40.0, 23.0);
+    checkedFirst->AcceptAtCheckIn(norm);
+    checkedSecond->AcceptAtCheckIn(norm);
+    flight.AddBaggage(checkedFirst);
+    flight.AddBaggage(checkedSecond);
     flight.PrintManifest();
+    std::cout << "Номера бирок для мест рейса выданы статическим генератором BaggageTag::GenerateNumber\n";
 
-    std::cout << "\n--- 7. Ссылка и указатель: продвижение статусов (правило 12) ---\n";
-    baggage::BaggagePiece& firstRef = first;
-    firstRef.MarkStatus(baggage::BaggageStatus::eScreening);
-    firstRef.MarkStatus(baggage::BaggageStatus::eSorted);
-    firstRef.MarkStatus(baggage::BaggageStatus::eAccepted);
+    std::cout << "\n--- 5. Правило 12 через базовый класс ---\n";
+    loadout[0]->MarkStatus(baggage::BaggageStatus::eScreening);
+    loadout[0]->MarkStatus(baggage::BaggageStatus::eAccepted);
 
-    baggage::BaggagePiece* thirdPtr = &thirdLight;
-    thirdPtr->MarkStatus(baggage::BaggageStatus::eScreening);
-    thirdPtr->PrintState();
+    std::cout << "\n--- 6. Поверхностная копия: копия делит бирку с оригиналом ---\n";
+    baggage::StandardBaggage shallowOrigin{ "БАГ-240115", "28.10.2026", 20.0, 100.0 };
+    shallowOrigin.AcceptAtCheckIn(norm);
+    baggage::StandardBaggage shallowCopy{ shallowOrigin };
+    std::cout << "Оригинал:  " << shallowOrigin.Describe() << "\n";
+    std::cout << "Копия:     " << shallowCopy.Describe() << "\n";
+    std::cout << "Номера бирок совпадают: правило 2 (уникальность) нарушено поверхностной копией\n";
+    shallowCopy.ReissueDate("29.10.2026");
+    std::cout << "После ReissueDate у копии оригинал тоже видит новую дату:\n";
+    std::cout << "Оригинал:  " << shallowOrigin.Describe() << "\n";
 
-    std::cout << "\n--- 8. Композиция: часть умирает вместе с целым ---\n";
-    std::cout << "Вход во вложенный блок\n";
-    {
-        baggage::BaggagePiece temp{ "БАГ-240010", "28.09.2026", 21.0, 50.0, 40.0, 20.0 };
-        temp.AcceptAtCheckIn();
-        temp.PrintState();
-    }
-    std::cout << "Выход из вложенного блока: место и его бирка уничтожены вместе\n";
+    std::cout << "\n--- 7. Глубокая копия: Clone с собственной биркой ---\n";
+    std::unique_ptr<baggage::BaseBaggage> deepCopy = shallowOrigin.Clone();
+    deepCopy->ReissueDate("30.10.2026");
+    std::cout << "После ReissueDate у клона оригинал не изменился:\n";
+    std::cout << "Оригинал:  " << shallowOrigin.Describe() << "\n";
+    std::cout << "Клон:      " << deepCopy->Describe() << "\n";
 
-    std::cout << "\n--- 9. Агрегация: место переживает рейс ---\n";
-    baggage::BaggagePiece kept{ "БАГ-240011", "28.09.2026", 24.0, 55.0, 40.0, 23.0 };
-    kept.AcceptAtCheckIn();
-    {
-        baggage::Flight local{ "S7-210", "Барнаул", "Новосибирск", 5, 300.0 };
-        local.AddBaggage(kept);
-        local.PrintManifest();
-    }
-    std::cout << "Рейс S7-210 уничтожен, место багажа продолжает существовать:\n";
-    kept.PrintState();
+    std::cout << "\n--- 8. OversizeBaggage: правило пяти (копирование и перемещение) ---\n";
+    const baggage::OversizeBaggage& oversize = static_cast<const baggage::OversizeBaggage&>(*loadout[2]);
+    baggage::OversizeBaggage oversizeCopy{ oversize };
+    oversizeCopy = oversizeCopy;
+    std::cout << "Копия негабарита: " << oversizeCopy.Describe() << "\n";
+    baggage::OversizeBaggage oversizeMoved{ std::move(oversizeCopy) };
+    std::cout << "После перемещения: " << oversizeMoved.Describe() << "\n";
 
-    std::cout << "\n--- 10. Динамическое создание: new/delete ---\n";
-    baggage::BaggagePiece* dynamic = new baggage::BaggagePiece{ "БАГ-240020", "29.09.2026", 26.5, 65.0, 45.0, 25.0 };
-    dynamic->AcceptAtCheckIn();
-    dynamic->PrintState();
-    delete dynamic;
+    std::cout << "\n--- 9. Хрупкое место: пометка о повреждении (сценарий 5) ---\n";
+    auto* fragile = static_cast<baggage::FragileBaggage*>(loadout[3].get());
+    fragile->MarkStatus(baggage::BaggageStatus::eLoaded);
+    fragile->MarkStatus(baggage::BaggageStatus::eInTransit);
+    fragile->MarkStatus(baggage::BaggageStatus::eIssued);
+    fragile->MarkDamaged();
+    std::cout << fragile->Describe() << "\n";
 
-    std::cout << "\n--- 11. Динамический массив объектов ---\n";
-    baggage::BaggagePiece* batch = new baggage::BaggagePiece[3];
-    batch[0].SetWeightKg(10.0);
-    batch[0].SetDims(40.0, 30.0, 20.0);
-    batch[1].SetWeightKg(31.0);
-    batch[1].SetDims(55.0, 40.0, 25.0);
-    batch[2].SetWeightKg(22.5);
-    batch[2].SetDims(50.0, 40.0, 30.0);
-    for (int i = 0; i < 3; ++i)
-    {
-        batch[i].AcceptAtCheckIn();
-        batch[i].PrintState();
-    }
-    delete[] batch;
-
-    std::cout << "\n--- 12. Массив динамических объектов ---\n";
-    baggage::BaggagePiece** oversized = new baggage::BaggagePiece*[2];
-    oversized[0] = new baggage::BaggagePiece{ "БАГ-240031", "29.09.2026", 19.0, 70.0, 50.0, 30.0 };
-    oversized[1] = new baggage::BaggagePiece{ "БАГ-240032", "29.09.2026", 30.5, 80.0, 50.0, 28.0 };
-    for (int i = 0; i < 2; ++i)
-    {
-        oversized[i]->AcceptAtCheckIn();
-        oversized[i]->PrintState();
-    }
-    delete oversized[0];
-    delete oversized[1];
-    delete[] oversized;
-
-    std::cout << "\n--- 13. Сверка бирки с отрывной частью при выдаче ---\n";
-    first.MarkStatus(baggage::BaggageStatus::eLoaded);
-    first.MarkStatus(baggage::BaggageStatus::eInTransit);
-    first.MarkStatus(baggage::BaggageStatus::eIssued);
-    first.PrintState();
-
-    std::cout << "\n=== Демонстрация завершена, выход из main: уничтожение оставшихся объектов ===\n";
+    std::cout << "\n--- 10. Уничтожение наследника через указатель на базовый класс ---\n";
+    std::cout << "loadout.back().reset(): вызван деструктор наследника, затем базы (виртуальный деструктор)\n";
+    loadout.back().reset();
+    std::cout << "\nКлон и копии уничтожаются при выходе из main — порядок: наследник, потом база\n";
+    std::cout << "=== Демонстрация завершена ===\n";
     return 0;
 }
