@@ -116,6 +116,22 @@ report/ — отчёты по работам (pdf)
 Сборка: `cl /nologo /EHsc /utf-8 /std:c++20 cpp\*.cpp /Fe:baggage.exe`, запуск: `chcp 65001`, `baggage.exe`.
 Эталонный вывод — `console_output.txt`.
 
+## ЛР5 ч.2 — полиморфизм Java (ветка lab-05-java)
+
+| Элемент | Где | Как демонстрируется |
+|---|---|---|
+| интерфейсы | `Scannable` (scanBarcode), `FeePolicy` (feeFor, name) | без префикса I — соглашение Java |
+| множественное наследование | `OversizeBaggage extends Baggage implements Scannable` | класс + интерфейс |
+| работа через интерфейс | `SortingSystem` | `instanceof Scannable`; `FragileBaggage` — на ручную обработку |
+| раннее/позднее связывание | секции 9 вывода | `final getTagNumber()` — ранняя привязка; `describe()` с `@Override` — поздняя |
+| динамическое конфигурирование | `CheckInDesk` + `FeePolicy` | `setFeePolicy()`: 1500 → 750 → 2500 руб. |
+| стандартный интерфейс | `Baggage implements Comparable<Baggage>` | `Collections.sort` — манифест по весу |
+| исключения | `BaggageRuleException extends RuntimeException` + `OverweightException`, `CheckinClosedException`, `FlightCapacityException`, `NotClearedException`, `NotOnRouteException`, `DuplicateTagException` | проверки правил бросают |
+| try/catch/finally | `Main.java` | от частного к общему; `finally`; try-with-resources с `BaggageLog` — close() при любом исходе |
+
+Сборка: `javac -encoding UTF-8 -d out java/src/baggage/*.java`, запуск: `java -Dfile.encoding=UTF-8 -cp out baggage.Main`.
+Эталонный вывод - `console_output_java.txt`.
+
 ## ЛР6 — статический полиморфизм C++ (ветка lab-06-cpp)
 
 | Элемент | Где | Как демонстрируется |
@@ -133,6 +149,22 @@ report/ — отчёты по работам (pdf)
 
 Вызовы с недопустимыми типами закомментированы в `main.cpp` (сообщения компилятора
 приведены в отчёте): концепт отклоняет неподходящий тип сразу на месте вызова.
+
+## ЛР6 ч.2 — статический полиморфизм Java (ветка lab-06-java)
+
+| Элемент | Где | Как демонстрируется |
+|---|---|---|
+| перегрузка методов | `Flight.findBaggage` | две версии: по номеру бирки (`String`) и по минимальному весу (`double`) (секция 13) |
+| перегруженный конструктор | `Rubles(long, int)` | вызывает канонический конструктор record через `this(...)` |
+| вместо перегрузки операторов | `Rubles` (record) | `plus()`/`times()`/`compareTo()` — деньги в копейках; record сам создаёт equals/hashCode/toString (секция 12) |
+| аналог friend | `Flight.manifestSnapshot()` | метод без модификатора — пакетный доступ; `SortingSystem.printManifestSummary()` читает манифест другого класса (секция 13) |
+| обобщённый метод | `BaggageMath.percent` | `<T extends Number>`: `percent(60.0, 80.0)` и `percent(1, 3)` — int упакован в Integer (секция 14) |
+| обобщённый класс | `Batch<T extends Baggage>` | партия мест багажа; обобщённый метод `takeAll(Batch<U>)` с ограничением `U extends T` |
+| два типа-аргумента | секция 15 | `Batch<Baggage>` и `Batch<StandardBaggage>`; перенос партии обычных мест в общую |
+| ограничение при компиляции | закомментированный вызов в `Main` | `checkinBatch.takeAll(sortingBatch)` — сообщение javac в отчёте |
+
+Стирание типов: в отличие от шаблона C++, `Batch<StandardBaggage>` и `Batch<Baggage>`
+во время работы — один и тот же класс; проверка тела — один раз по ограничению.
 
 ## Предметная область
 
