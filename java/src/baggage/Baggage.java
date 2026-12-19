@@ -5,6 +5,11 @@ public abstract class Baggage implements Comparable<Baggage> {
     protected double weightKg;
     protected double dimsSumCm;
     protected BaggageStatus status;
+    private Passenger owner;
+    private ProhibitedItem prohibitedItem;
+    private boolean screeningPassed;
+    private boolean damaged;
+    private boolean confiscated;
 
     protected Baggage(String issueDate, double weightKg, double dimsSumCm) {
         this(BaggageTag.generateNumber(), issueDate, weightKg, dimsSumCm);
@@ -75,6 +80,71 @@ public abstract class Baggage implements Comparable<Baggage> {
 
     public void reissueDate(String issueDate) {
         tag.changeIssueDate(issueDate);
+    }
+
+    // ---------- Курсовой проект: пассажир, досмотр, повреждение, изъятие ----------
+
+    /** Правило 1: место принадлежит ровно одному пассажиру. */
+    public Passenger getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Passenger owner) {
+        this.owner = owner;
+    }
+
+    public boolean hasProhibitedItem() {
+        return prohibitedItem != null;
+    }
+
+    public ProhibitedItem getProhibitedItem() {
+        return prohibitedItem;
+    }
+
+    public void declareProhibitedItem(ProhibitedItem item) {
+        this.prohibitedItem = item;
+    }
+
+    public void clearProhibitedItem() {
+        this.prohibitedItem = null;
+    }
+
+    /** Правило 5: досмотр пройден — место может направляться в сортировочную систему. */
+    public boolean isScreeningPassed() {
+        return screeningPassed;
+    }
+
+    public void markScreeningPassed() {
+        this.screeningPassed = true;
+    }
+
+    /** Повторный цикл после переоформления (правило 6): досмотр требуется заново. */
+    public void resetScreening() {
+        this.screeningPassed = false;
+    }
+
+    /** Сценарий 5: пометка "повреждено" по акту о повреждении. */
+    public boolean isDamaged() {
+        return damaged;
+    }
+
+    public void markDamaged() {
+        damaged = true;
+        System.out.println("[Место] К месту багажа " + getTagNumber() + " добавлена пометка \"повреждено\" (сценарий 5)");
+    }
+
+    /** Правило 14: изъятое место не переоформляется до окончания разбирательства. */
+    public boolean isConfiscated() {
+        return confiscated;
+    }
+
+    public void confiscate() {
+        confiscated = true;
+    }
+
+    /** Правило 10: сверка номера бирки с предъявленной отрывной частью. */
+    public boolean verifyStub(String stubNumber) {
+        return tag.verifyAgainstStub(stubNumber);
     }
 
     public abstract double excessFee(BaggageNorm norm);

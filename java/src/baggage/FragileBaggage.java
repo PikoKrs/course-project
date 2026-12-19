@@ -1,15 +1,15 @@
 package baggage;
 
-public final class FragileBaggage extends Baggage {    private boolean damageMarked;
+public final class FragileBaggage extends Baggage {
 
     public FragileBaggage(String tagNumber, String issueDate, double weightKg, double dimsSumCm) {
         super(tagNumber, issueDate, weightKg, dimsSumCm);
-        this.damageMarked = false;
         System.out.println("[Хрупкое] Оформлено хрупкое место багажа (акты о повреждении фиксируются по сценарию 5)");
     }
 
+    @Override
     public void markDamaged() {
-        damageMarked = true;
+        super.markDamaged();
         System.out.println("[Хрупкое] К месту багажа " + getTagNumber() + " добавлена пометка \"повреждено\"");
     }
 
@@ -20,7 +20,7 @@ public final class FragileBaggage extends Baggage {    private boolean damageMar
 
     @Override
     public String describe() {
-        if (damageMarked) {
+        if (isDamaged()) {
             return "Хрупкое место багажа " + getTagNumber() + ": вес " + weightKg
                     + " кг, статус: выдано с пометкой \"повреждено\" (сценарий 5)";
         }
