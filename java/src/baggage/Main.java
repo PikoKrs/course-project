@@ -1,7 +1,12 @@
 package baggage;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 public class Main {
     public static void main(String[] args) {
@@ -210,6 +215,163 @@ public class Main {
             for (int i = 0; i < sortingBatch.size(); i++) {
                 System.out.println("    " + sortingBatch.get(i));
             }
+
+            System.out.println();
+            System.out.println("=== ЛР7 ч.2. Контейнеры, Stream API, sealed+record вместо variant, лямбды (секции 16-22) ===");
+
+            System.out.println();
+            System.out.println("--- 16. Коллекции: массив T[], ArrayList, LinkedList, TreeMap, subList ---");
+
+            // Массив T[] фиксированной длины: ставка сбора за кг перевеса по классам обслуживания.
+            Rubles[] excessRates = { Rubles.ofRubles(500), Rubles.ofRubles(250), Rubles.ofRubles(0) };
+            System.out.println("  Ставка сбора за кг перевеса (массив T[]): эконом " + excessRates[0] + ", бизнес "
+                    + excessRates[1] + ", первый класс " + excessRates[2]);
+
+            // ArrayList — основной список, аналог std::vector: ссылки на объекты базового
+            // и производного классов лежат в одной коллекции напрямую, без умных указателей.
+            List<Baggage> fund = new ArrayList<>();
+            fund.add(new StandardBaggage("БАГ-240170", "16.11.2026", 21.5, 117.0));
+            fund.add(new OversizeBaggage("БАГ-240171", "16.11.2026", 24.0, 218.0, "велосипед", 180.0));
+            fund.add(new StandardBaggage("БАГ-240172", "16.11.2026", 26.5, 125.0));
+            fund.add(new FragileBaggage("БАГ-240173", "16.11.2026", 11.0, 106.0));
+            fund.add(new StandardBaggage("БАГ-240174", "16.11.2026", 14.5, 112.0));
+
+            // LinkedList — очередь на досмотр: вставка и удаление в середине не сдвигают остальные.
+            LinkedList<String> screeningQueue = new LinkedList<>(List.of("БАГ-240160", "БАГ-240161", "БАГ-240162"));
+            System.out.println("  Очередь на досмотр (LinkedList):" + BaggageMath.queueLine(screeningQueue));
+
+            int queuePos = screeningQueue.indexOf("БАГ-240161"); // аналог std::find
+            screeningQueue.add(queuePos, "БАГ-240163");          // вставка в середину очереди
+            System.out.println("  БАГ-240163 вставлен перед БАГ-240161:" + BaggageMath.queueLine(screeningQueue));
+            screeningQueue.remove("БАГ-240161");                 // аналог std::erase
+            System.out.println("  БАГ-240161 прошёл досмотр и выбыл:" + BaggageMath.queueLine(screeningQueue));
+            System.out.println("  Первые два места очереди (subList — представление без копии): "
+                    + screeningQueue.subList(0, 2));
+
+            // TreeMap — ведомость сборов «бирка -> сумма», обход по порядку ключей (аналог std::map).
+            FeeLedger ledger = new FeeLedger(23.0);
+            ledger.recordFee("БАГ-240161", Rubles.ofRubles(1500));
+            ledger.recordFee("БАГ-240163", Rubles.ofRubles(2500));
+            ledger.recordFee("БАГ-240160", Rubles.ofRubles(300));
+            ledger.print();
+            System.out.println("  Итого по ведомости: " + ledger.total());
+
+            System.out.println();
+            System.out.println("--- 17. Stream API: минимум/максимум, сортировка, поиск ---");
+
+            // Collections.min/max с компаратором — аналог min_element/max_element с проекцией.
+            Baggage lightest = Collections.min(fund, Comparator.comparingDouble(Baggage::getWeightKg));
+            Baggage heaviest = Collections.max(fund, Comparator.comparingDouble(Baggage::getWeightKg));
+            System.out.println("  Самое лёгкое место: " + lightest.getTagNumber() + " (" + lightest.getWeightKg()
+                    + " кг), самое тяжёлое: " + heaviest.getTagNumber() + " (" + heaviest.getWeightKg() + " кг)");
+
+            // sort по компаратору-лямбде (аналог std::ranges::sort с правилом сравнения).
+            fund.sort(Comparator.comparingDouble(Baggage::getWeightKg));
+            System.out.println("  Фонд после сортировки по весу:");
+            fund.forEach(piece -> System.out.println("    " + piece.getTagNumber() + " — " + piece.getWeightKg()
+                    + " кг"));
+
+            // filter + findFirst: Optional — результата может не быть (аналог find_if с проверкой end()).
+            Optional<Baggage> feePaying = fund.stream().filter(piece -> piece.excessFee(norm) > 0.0).findFirst();
+            String feePayingText = feePaying
+                    .map(piece -> piece.getTagNumber() + ", сбор " + Rubles.ofRubles((long) piece.excessFee(norm)))
+                    .orElse("не найдено");
+            System.out.println("  Первое место со сбором (findFirst): " + feePayingText);
+
+            // anyMatch (аналог any_of): есть ли место тяжелее абсолютного предела 32 кг.
+            boolean overLimit = fund.stream().anyMatch(piece -> piece.getWeightKg() > 32.0);
+            System.out.println("  Есть ли место тяжелее 32 кг (anyMatch): " + overLimit);
+
+            System.out.println();
+            System.out.println("--- 18. Stream API: копирование, удаление, преобразование ---");
+
+            // Копия целиком — конструктор (аналог std::ranges::copy + back_inserter).
+            List<Baggage> archive = new ArrayList<>(fund);
+            System.out.println("  Копия фонда целиком (new ArrayList<>(...)): " + archive.size() + " мест");
+
+            // filter -> toList: подборка ссылок без копирования самих объектов.
+            List<Baggage> oversizePickup = fund.stream().filter(piece -> piece instanceof OversizeBaggage).toList();
+            System.out.println("  Подборка негабарита (filter -> toList): " + oversizePickup.size() + " мест");
+            oversizePickup.forEach(piece -> System.out.println("    " + piece));
+
+            // removeIf — удаление одним вызовом (аналог std::erase_if).
+            int beforeErase = fund.size();
+            fund.removeIf(piece -> piece instanceof FragileBaggage);
+            System.out.println("  removeIf убрал хрупкие места: " + beforeErase + " -> " + fund.size());
+
+            // map — преобразование каждого элемента (аналог transform), toList — материализация.
+            List<Rubles> fundFees = fund.stream().map(piece -> Rubles.ofRubles((long) piece.excessFee(norm)))
+                    .toList();
+            System.out.println("  Сборы по фонду (map):" + BaggageMath.queueLine(fundFees));
+            System.out.println("  Первые два сбора (subList): " + fundFees.subList(0, 2));
+
+            System.out.println();
+            System.out.println("--- 19. sealed interface + record + instanceof вместо std::variant/std::visit ---");
+
+            List<FeePayment> payments = List.of(new Cash(Rubles.ofRubles(1500)),
+                    new Card(Rubles.ofRubles(2500), "4421"), new Waiver("сотрудник авиакомпании"));
+            payments.forEach(payment -> System.out.println("  " + FeePaymentOps.describe(payment)));
+
+            Rubles received = payments.stream().map(FeePaymentOps::amount).reduce(Rubles.ofRubles(0), Rubles::plus);
+            System.out.println("  В кассу поступило: " + received + " (списание кассу не пополняет)");
+
+            if (payments.get(0) instanceof Cash cash) {
+                System.out.println("  instanceof Cash: первая оплата наличными, сумма " + cash.amount());
+            }
+            System.out.println("  sealed перечисляет все варианты, но полноту instanceof-цепочки компилятор JDK 17"
+                    + " не проверяет (паттерн switch — с Java 21)");
+
+            System.out.println();
+            System.out.println("--- 20. Захват: только «эффективно финальные» переменные ---");
+
+            double limitKg = 23.0;
+            Predicate<Baggage> heavierThanLimit = piece -> piece.getWeightKg() > limitKg; // захват limitKg
+            long capturedCount = fund.stream().filter(heavierThanLimit).count();
+            // limitKg = 20.0; // не скомпилируется: limitKg захвачен лямбдой, переменная обязана остаться final
+            System.out.println("  Лямбда захватила limitKg = " + limitKg + " кг: мест тяжелее " + capturedCount);
+            System.out.println("  Изменить limitKg после создания лямбды нельзя: присваивание не скомпилируется");
+
+            // Поле объекта менять можно: лямбда в countOverweight захватывает this и видит новое значение.
+            ledger.setAllowance(15.0);
+            System.out.println("  FeeLedger: лимит поля изменён 23 -> 15 кг, мест тяжелее: "
+                    + ledger.countOverweight(fund));
+
+            System.out.println();
+            System.out.println("--- 21. Поле-делегат BiFunction: правило сбора как лямбда ---");
+
+            // Правило задаётся лямбдой прямо в конструкторе — без класса политики из ЛР5.
+            FeeCalculator calculator = new FeeCalculator((piece, n) -> piece.getWeightKg() <= n.getMaxWeightKg()
+                    ? Rubles.ofRubles(0)
+                    : Rubles.ofRubles((long) ((piece.getWeightKg() - n.getMaxWeightKg()) * 500.0)));
+
+            StandardBaggage ruleProbe = new StandardBaggage("БАГ-240180", "16.11.2026", 26.0, 120.0);
+            System.out.println("  Базовое правило (500 руб. за кг перевеса): место 26 кг — сбор "
+                    + calculator.feeFor(ruleProbe, norm));
+
+            // Поведение заменяется другой лямбдой: акция 250 руб. за кг, но не больше 2000 руб.
+            calculator.setRule((piece, n) -> {
+                if (piece.getWeightKg() <= n.getMaxWeightKg()) {
+                    return Rubles.ofRubles(0);
+                }
+                long fee = (long) ((piece.getWeightKg() - n.getMaxWeightKg()) * 250.0);
+                return fee > 2000 ? Rubles.ofRubles(2000) : Rubles.ofRubles(fee);
+            });
+            System.out.println("  Акция (250 руб./кг, потолок 2000 руб.): место 26 кг — сбор "
+                    + calculator.feeFor(ruleProbe, norm));
+
+            StandardBaggage heavyRuleProbe = new StandardBaggage("БАГ-240181", "16.11.2026", 34.0, 130.0);
+            System.out.println("  Акция: место 34 кг (перевес 11 кг, потолок сработал) — сбор "
+                    + calculator.feeFor(heavyRuleProbe, norm));
+
+            System.out.println();
+            System.out.println("--- 22. Обобщённых лямбд нет: обобщённый метод вместо лямбды с auto ---");
+
+            System.out.print("  Сборы фонда (List<Rubles>):");
+            BaggageMath.printAll(fundFees);
+            System.out.print("  Очередь досмотра (LinkedList<String>):");
+            BaggageMath.printAll(screeningQueue);
+            System.out.println("  Один метод printAll<T> обслуживает оба контейнера: у лямбды Java один");
+            System.out.println("  конкретный тип параметра, обобщённый код пишется обобщённым методом");
 
             System.out.println();
             System.out.println("  Исключение внутри try-with-resources: журнал закроется при любом исходе");

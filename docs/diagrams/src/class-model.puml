@@ -1,0 +1,232 @@
+@startuml class-model
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BorderColor #333333
+  ArrowColor #333333
+}
+hide empty members
+
+' ---------- Пассажир и билет ----------
+class Passenger {
+  - name : String
+  - document : String
+  - stubs : List<String>
+  + hasTicketFor(flight : Flight) : boolean
+  + addStub(tagNumber : String)
+  + takeStub(tagNumber : String)
+  + notifyPassenger(message : String)
+}
+class Ticket {
+  - number : String
+  + getNorm() : BaggageNorm
+  + getRoute() : Route
+}
+class Route {
+  - flights : List<Flight>
+  + contains(flight : Flight) : boolean
+  + getDestination() : String
+}
+class BaggageNorm {
+  - maxWeightKg : double
+  - maxDimsSumCm : double
+  - absoluteMaxWeightKg : double
+}
+
+' ---------- Место багажа ----------
+abstract class Baggage {
+  # tag : BaggageTag
+  # weightKg : double
+  # dimsSumCm : double
+  # status : BaggageStatus
+  - owner : Passenger
+  - screeningPassed : boolean
+  - damaged : boolean
+  - confiscated : boolean
+  + acceptAtCheckIn(norm : BaggageNorm)
+  + markStatus(newStatus : BaggageStatus)
+  + excessFee(norm : BaggageNorm) : double {abstract}
+  + verifyStub(stubNumber : String) : boolean
+}
+class BaggageTag {
+  - {static} nextNumber : int
+  - number : String
+  - issueDate : String
+  + {static} generateNumber() : String
+  + verifyAgainstStub(stubNumber : String) : boolean
+}
+class StandardBaggage {
+  + {static} FEE_PER_KG : double
+  + scanBarcode() : String
+}
+class OversizeBaggage {
+  + {static} FIXED_FEE : double
+  - spec : EquipmentSpec
+  + scanBarcode() : String
+}
+class FragileBaggage {
+  + markDamaged()
+}
+class EquipmentSpec {
+  - itemName : String
+  - itemLengthCm : double
+}
+interface Scannable {
+  + scanBarcode() : String
+}
+enum BaggageStatus {
+  NONE
+  ACCEPTED
+  SCREENING
+  SORTED
+  LOADED
+  IN_TRANSIT
+  ISSUED
+  DELAYED
+  LOST
+  REMOVED
+  + isProblem() : boolean
+}
+enum ProhibitedItem {
+  POWERBANK
+  GAS_CANISTER
+  FIREARM
+  NARCOTICS
+  + getResolution() : Resolution
+}
+
+' ---------- Рейс ----------
+class Flight {
+  - number : String
+  - fromAirport : String
+  - toAirport : String
+  - capacityPlaces : int
+  - maxTotalWeightKg : double
+  - checkInClosed : boolean
+  - manifest : List<Baggage>
+  + addBaggage(piece : Baggage)
+  + loadManifest()
+  + depart()
+  + arrive()
+  + removePassengerBaggage(passenger : Passenger) : int
+  + isCheckInOpen() : boolean
+  + findBaggage(tagNumber : String) : Baggage
+}
+
+' ---------- Обработка ----------
+class CheckInDesk {
+  - deskName : String
+  - feePolicy : FeePolicy
+  + acceptPiece(passenger : Passenger, piece : Baggage, flight : Flight, payment : FeePayment)
+  + rebookPiece(piece : Baggage, newFlight : Flight)
+  + setFeePolicy(policy : FeePolicy)
+}
+interface FeePolicy {
+  + feeFor(piece : Baggage, norm : BaggageNorm) : double
+  + name() : String
+}
+class StandardFeePolicy
+class OversizeFeePolicy
+class PromoFeePolicy
+class ScreeningPoint {
+  + inspect(piece : Baggage, found : ProhibitedItem)
+  + resolveRemoved(piece : Baggage)
+  + resolveRefused(piece : Baggage, flight : Flight)
+  + confiscateDangerous(piece : Baggage, flight : Flight)
+  + confiscateContraband(piece : Baggage, flight : Flight)
+}
+class SortingSystem {
+  + routeForFlight(flight : Flight)
+  + routeToLoading(piece : Baggage)
+}
+class DeliveryBelt {
+  + issue(flight : Flight, tagNumber : String, stubNumber : String) : Baggage
+}
+
+' ---------- Акты о розыске ----------
+class BaggageOffice {
+  + openReport(piece : Baggage, kind : Kind, reason : String) : LossReport
+  + closeReportsFor(piece : Baggage, resolution : String)
+  + dispatchDelayed(piece : Baggage, courierFlight : Flight)
+}
+class LossReport {
+  - number : String
+  - kind : Kind
+  - open : boolean
+  + close(resolution : String)
+}
+
+' ---------- Оплата сбора ----------
+interface FeePayment <<sealed>> {
+}
+class Cash <<record>> {
+  + amount : Rubles
+}
+class Card <<record>> {
+  + amount : Rubles
+  + lastDigits : String
+}
+class Waiver <<record>> {
+  + reason : String
+}
+class FeeLedger {
+  - entries : TreeMap<String, Rubles>
+  + recordFee(tagNumber : String, fee : Rubles)
+  + total() : Rubles
+}
+class Rubles <<record>> {
+  + kopecks : long
+  + plus(other : Rubles) : Rubles
+  + times(count : int) : Rubles
+}
+
+' ---------- Приложение ----------
+class BaggageApp {
+  - flights : List<Flight>
+  - passengers : List<Passenger>
+  - pieces : List<Baggage>
+  + {static} main(args : String[])
+}
+class BaggageLog {
+  + log(message : String)
+  + close()
+}
+
+' ---------- Связи ----------
+Passenger "1" *-- "1" Ticket : билет
+Ticket "1" *-- "1" Route : маршрут
+Ticket "1" *-- "1" BaggageNorm : норма тарифа
+Route "1" o-- "1..*" Flight : рейсы
+Baggage "1" *-- "1" BaggageTag : бирка
+Flight "1" o-- "0..*" Baggage : манифест
+Passenger "1" -- "0..*" Baggage : владелец\n(правило 1)
+Baggage ..> BaggageStatus
+Baggage ..> ProhibitedItem : выявленный предмет
+Baggage <|-- StandardBaggage
+Baggage <|-- OversizeBaggage
+Baggage <|-- FragileBaggage
+OversizeBaggage *-- EquipmentSpec
+Scannable <|.. StandardBaggage
+Scannable <|.. OversizeBaggage
+BaggageOffice "1" *-- "0..*" LossReport
+LossReport "0..*" -- "1" Baggage : <= 1 открытого\n(правило 11)
+CheckInDesk --> FeePolicy : стратегия сбора
+FeePolicy <|.. StandardFeePolicy
+FeePolicy <|.. OversizeFeePolicy
+FeePolicy <|.. PromoFeePolicy
+FeePayment <|.. Cash
+FeePayment <|.. Card
+FeePayment <|.. Waiver
+CheckInDesk ..> FeePayment : оплата сбора
+CheckInDesk --> FeeLedger : ведомость
+FeeLedger ..> Rubles
+BaggageApp --> CheckInDesk
+BaggageApp --> ScreeningPoint
+BaggageApp --> SortingSystem
+BaggageApp --> DeliveryBelt
+BaggageApp --> BaggageOffice
+BaggageApp o-- Flight
+BaggageApp o-- Passenger
+BaggageApp --> BaggageLog : журнал
+DeliveryBelt --> BaggageOffice
+@enduml

@@ -17,4 +17,21 @@ public final class BaggageMath {
         }
         return 100.0 * part.doubleValue() / whole.doubleValue();
     }
+
+    /**
+     * ЛР7 ч.2. Аналог обобщённой лямбды из ч. 1: у лямбды в Java один конкретный
+     * тип параметра, обобщённый код пишется обобщённым методом <T>.
+     */
+    public static <T> void printAll(Iterable<T> items) {
+        System.out.println(" " + queueLine(items));
+    }
+
+    /** Элементы любого контейнера одной строкой через пробел. */
+    public static <T> String queueLine(Iterable<T> items) {
+        StringBuilder line = new StringBuilder();
+        for (T item : items) {
+            line.append(' ').append(item);
+        }
+        return line.toString();
+    }
 }

@@ -28,6 +28,41 @@ public class SortingSystem {
     }
 
     /**
+     * Курсовой проект: направление всех мест рейса к загрузке (UC-2/UC-3).
+     * Правило 5: в сортировку попадают только места, прошедшие досмотр.
+     * Места без Scannable сортируются вручную и тоже получают статус
+     * "отсортировано" — иначе загрузка рейса заблокирована навсегда.
+     */
+    public void routeForFlight(Flight flight) {
+        System.out.println("[Сортировка] Направление мест рейса " + flight.getNumber() + " к загрузке:");
+        for (Baggage piece : flight.manifestSnapshot()) {
+            BaggageStatus pieceStatus = piece.getStatus();
+            if (pieceStatus.isProblem() || pieceStatus == BaggageStatus.IN_TRANSIT
+                    || pieceStatus == BaggageStatus.ISSUED || pieceStatus == BaggageStatus.LOADED) {
+                System.out.println("[Сортировка] Место багажа " + piece.getTagNumber() + " пропущено: статус \""
+                        + pieceStatus.description() + "\"");
+                continue;
+            }
+
+            if (!piece.isScreeningPassed()) {
+                System.out.println("[Сортировка] Правило 5: место багажа " + piece.getTagNumber()
+                        + " не прошло досмотр — к загрузке не направляется");
+                continue;
+            }
+
+            if (piece instanceof Scannable) {
+                String barcode = ((Scannable) piece).scanBarcode();
+                piece.markStatus(BaggageStatus.SORTED);
+                System.out.println("[Сортировка] Место багажа " + barcode + " направлено к загрузке, статус: отсортировано");
+            } else {
+                System.out.println("[Сортировка] Место багажа " + piece.getTagNumber()
+                        + " не поддерживает Scannable: направляется на ручную обработку, сортируется вручную");
+                piece.markStatus(BaggageStatus.SORTED);
+            }
+        }
+    }
+
+    /**
      * Читает манифест через пакетный метод Flight.manifestSnapshot():
      * в C++ для этого понадобился бы friend, в Java достаточно пакета.
      */

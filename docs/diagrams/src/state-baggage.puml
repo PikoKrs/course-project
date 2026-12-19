@@ -1,0 +1,47 @@
+@startuml state-baggage
+skinparam shadowing false
+skinparam state {
+  BorderColor #333333
+  ArrowColor #333333
+}
+
+state "не оформлено" as None
+state "принято" as Accepted
+state "на досмотре" as Screening
+state "отсортировано" as Sorted
+state "загружено" as Loaded
+state "в пути" as Transit
+state "выдано" as Issued
+state "задержано" as Delayed
+state "утеряно" as Lost
+state "снято с рейса" as Removed
+
+[*] --> None
+None --> Accepted : приём на стойке регистрации\n(правила 1-4, 8, 9; сценарий 2 — с оплатой сбора)
+Accepted --> Screening : передача на досмотр (правило 5)
+Screening --> Sorted : досмотр пройден, считывание бирки
+Sorted --> Loaded : загрузка в багажный отсек (правила 5, 7)
+Loaded --> Transit : вылет рейса
+Transit --> Issued : сверка бирки с отрывной частью\n(правило 10; UC-4)
+Issued --> [*]
+
+Screening --> Removed : нарушение не устранено / изъятие\n(правила 6, 12, 13, 14; сценарий 3)
+Transit --> Delayed : стыковочное время нарушено\n(сценарий 4, шаг 3)
+Transit --> Lost : место не прибыло в аэропорт назначения
+Delayed --> Transit : досыл ближайшим рейсом\n(сценарий 4, шаг 5)
+Removed --> Accepted : переоформление после устранения\nнарушения (UC-6; правило 12 — из проблемного)
+
+note right of Delayed
+  открыт акт о розыске (правило 11);
+  выдача по акту — исключение правила 10,
+  акт закрывается после выдачи
+end note
+note right of Lost
+  открыт акт о розыске (правило 11)
+end note
+note bottom of Removed
+  изъятое место (правило 14) и место
+  с неустранённым предметом (правило 6)
+  переоформлению не подлежит
+end note
+@enduml

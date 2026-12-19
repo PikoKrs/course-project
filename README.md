@@ -7,6 +7,58 @@
 этап одного и того же приложения по описанию предметной области
 (приём, досмотр, сортировка, загрузка и выдача багажа авиапассажиров).
 
+## Курсовой проект — итоговое приложение (ветка `course-project-java`, Java)
+
+Итоговая сборка курса: доработанное до полноценного приложения ядро из
+лабораторных (`lab-07-java`) + комплект UML-диаграмм. Приложение
+`baggage.BaggageApp` — консольное меню, покрывающее все 5 сценариев и все
+14 правил описания предметной области (задание 2, вариант 98).
+
+Доработка относительно ЛР5–ЛР7 (все нововведения — на Java):
+
+| Что добавлено | Классы | Что демонстрирует |
+|---|---|---|
+| Пассажир и билет | `Passenger`, `Ticket`, `Route` | правило 1 (место принадлежит пассажиру), правило 8 (рейс в маршруте билета); композиции `Passenger→Ticket`, `Ticket→Route`, `Ticket→BaggageNorm`, агрегация `Route→Flight` |
+| Полный приём по билету | `CheckInDesk.acceptPiece` | сценарий 1 целиком: сверка маршрута, норма тарифа, предельный вес, оплата сбора, отрывная часть бирки |
+| Досмотр | `ScreeningPoint`, `ProhibitedItem` | сценарий 3 со всеми ветками: устранимый предмет, отказ пассажира, опасный груз, запрещённый к обороту (правила 5, 6, 12, 13, 14) |
+| Полёт и выдача | `Flight.depart/arrive`, `DeliveryBelt` | правило 10: выдача только после сверки бирки с отрывной частью |
+| Нештатные ситуации | `LossReport`, `BaggageOffice` | сценарии 4–5: акт о розыске, досыл ближайшим рейсом, выдача по акту, уведомления (правила 10, 11) |
+| Переоформление | `CheckInDesk.rebookPiece` | UC-6: снятое место на другой рейс; отказ для изъятого (правило 14) |
+| Меню приложения | `BaggageApp` | рабочий инструмент сотрудника: 11 операций, отчёты, журнал сеанса |
+
+Покрытие правил предметной области:
+
+| Правило | Где проверяется |
+|---|---|
+| 1. Билет действителен, место принадлежит пассажиру | `CheckInDesk.acceptPiece`, `Passenger.hasTicketFor` |
+| 2. Ровно одна бирка, номера уникальны | `BaggageTag` (статический генератор, `issuedNumbers`) |
+| 3. Норма тарифа без доплаты | `Baggage.excessFee`, норма из билета `Ticket.getNorm()` |
+| 4. Предельный вес 32 кг | `CheckInDesk.acceptPiece` (отказ до расчёта сбора), `OverweightException` |
+| 5. Досмотр до сортировки и загрузки | `ScreeningPoint.inspect`, `SortingSystem.routeForFlight`, `Flight.loadManifest` |
+| 6. Запрещённый предмет блокирует загрузку | `ProhibitedItem`, `rebookPiece`, `resolveRemoved` |
+| 7. Вместимость отсека | `Flight.addBaggage`, `FlightCapacityException` |
+| 8. Рейс в маршруте билета | `Route.contains`, `NotOnRouteException` |
+| 9. Закрытие регистрации | `Flight.isCheckInOpen/closeCheckIn`, `CheckinClosedException` |
+| 10. Выдача после сверки бирок | `DeliveryBelt.issue`, `BaggageTag.verifyAgainstStub` |
+| 11. Не более одного открытого акта | `BaggageOffice.openReport/closeReportsFor` |
+| 12. Статусы только вперёд | `Baggage.markStatus`, `BaggageStatus` |
+| 13. Снятие пассажира снимает его места | `Flight.removePassengerBaggage` |
+| 14. Изъятое место не переоформляется | `Baggage.confiscate`, `rebookPiece` |
+
+UML-диаграммы курсового проекта (`docs/diagrams/src/*.puml`, экспорт —
+`docs/diagrams/export/*.png`; перегенерация PlantUML:
+`java -jar plantuml.jar -charset UTF-8 -Playout=smetana -o ../export -tsvg docs/diagrams/src/*.puml`):
+
+| Диаграмма | Файл | Содержание |
+|---|---|---|
+| вариантов использования | `use-case` | актёры и UC-1…UC-6 с включениями и расширениями (согласована с защитой задания 3) |
+| классов | `class-model` | статическая модель приложения: композиции, агрегации, ассоциации, интерфейсы |
+| последовательности | `sequence-checkin` | сценарий 1, шаги 1–4: приём места по билету с ветвлением сценария 2 |
+| последовательности | `sequence-processing` | сценарий 1, шаги 5–8 и сценарий 3: досмотр (alt-ветки), сортировка, загрузка, выдача |
+| последовательности | `sequence-delayed` | сценарий 4: задержка, акт о розыске, досыл, выдача по акту, закрытие акта |
+| состояний | `state-baggage` | жизненный цикл места багажа, правило 12 |
+| деятельности | `activity-screening` | сценарий 3: досмотр с ветвлениями по категориям предметов |
+
 ## Структура репозитория
 
 ```
@@ -37,6 +89,17 @@ report/ — отчёты по работам (pdf)
 
     javac -d out java/src/baggage/*.java
     java -cp out baggage.Main
+
+### Java — приложение курсового проекта (консольное меню)
+
+    javac -encoding UTF-8 -d out java/src/baggage/*.java
+    java -Dfile.encoding=UTF-8 -cp out baggage.BaggageApp
+
+Интерактивное приложение: регистрация мест на рейс с оплатой сбора, досмотр,
+сортировка, загрузка, полёт, выдача со сверкой отрывной части бирки, задержка
+стыковочного багажа, утеря, повреждение и переоформление. Эталонный вывод
+полного сеанса — `console_output_app.txt`, входной сценарий сеанса —
+`app_session_input.txt` (запуск: `java ... baggage.BaggageApp < app_session_input.txt`).
 
 ## ЛР2 — классы, агрегация и композиция (ветка lab-02)
 
@@ -165,6 +228,33 @@ report/ — отчёты по работам (pdf)
 
 Стирание типов: в отличие от шаблона C++, `Batch<StandardBaggage>` и `Batch<Baggage>`
 во время работы — один и тот же класс; проверка тела — один раз по ограничению.
+
+## ЛР7 ч.2 — коллекции, Stream API и лямбды Java (ветка lab-07-java)
+
+| Элемент ч. 1 (C++) | Аналог Java | Где и как демонстрируется |
+|---|---|---|
+| `std::array` | массив `T[]` | `excessRates` — ставки сбора за кг перевеса по классам обслуживания (секция 16) |
+| `std::vector<unique_ptr<Base>>` | `ArrayList<Baggage>` | фонд мест: базовый и все производные классы в одной коллекции — Java хранит ссылки, умные указатели не нужны (секция 16) |
+| `std::list` | `LinkedList` | очередь на досмотр: `indexOf` + `add(pos, ...)` — вставка в середину, `remove` — выход из середины (секция 16) |
+| `std::map` | `TreeMap` | `FeeLedger` — ведомость «бирка -> сумма», обход по порядку ключей; `merge(..., Rubles::plus)` вместо `operator[]` с `+=` |
+| `std::span` | `List.subList` | первые два места очереди и первые два сбора — представление части списка без копии (секции 16, 18); прямого аналога `span` в Java нет |
+| `min_element`/`max_element` | `Collections.min/max` | самое лёгкое и самое тяжёлое место, `Comparator.comparingDouble` — какое поле сравнивать (секция 17) |
+| `find`, `find_if` | `indexOf`; `stream().filter(...).findFirst()` | бирка в очереди; первое место со сбором — `Optional` вместо проверки на `end()` (секция 17) |
+| `copy`, `copy_if` | `new ArrayList<>(...)`; `stream().filter(...).toList()` | копия фонда целиком; подборка негабарита ссылками (секция 18) |
+| `remove`, `remove_if` | `remove`; `removeIf` | выход бирки из очереди; хрупкие места убраны из фонда одним вызовом (секции 16, 18) |
+| `sort` | `list.sort(Comparator)` | фонд по весу по компаратору-лямбде (секция 17) |
+| `views::filter` | `stream().filter` | ленивая цепочка: вычисление при `findFirst()`/`toList()` (секции 17, 18) |
+| `transform`, `views::transform` | `stream().map` | сбор по каждому месту фонда в `List<Rubles>` (секция 18) |
+| `any_of` | `stream().anyMatch` | есть ли место тяжелее 32 кг (секция 17) |
+| `std::variant` + `std::visit` | `sealed interface` + `record` + `instanceof` | `FeePayment permits Cash, Card, Waiver` — record-варианты оплаты; обработка цепочкой `instanceof` в `FeePaymentOps` (секция 19); паттерн `switch` — только с Java 21 |
+| лямбда в алгоритме | лямбда-выражение | условия фильтрации, компараторы, `map` — везде лямбды; `Rubles::plus` — ссылка на метод |
+| захват переменной | «эффективно финальные» | лямбда захватила `limitKg` — присваивание после создания не компилируется (закомментировано в секции 20); поле объекта менять можно: `FeeLedger.setAllowance`, лямбда видит новое значение |
+| `std::function` в поле | поле `BiFunction<Baggage, BaggageNorm, Rubles>` | `FeeCalculator` — правило сбора задаётся лямбдой в конструкторе и меняется `setRule` (секция 21) |
+| обобщённая лямбда | обобщённый метод | обобщённых лямбд в Java нет: `BaggageMath.printAll<T>` обслуживает `List<Rubles>` и `LinkedList<String>` (секция 22) |
+
+Сборка: `javac -encoding UTF-8 -d out java/src/baggage/*.java`, запуск:
+`java -Dfile.encoding=UTF-8 -cp out baggage.Main`.
+Эталонный вывод - `console_output_java.txt`.
 
 ## Предметная область
 
