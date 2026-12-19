@@ -1,0 +1,40 @@
+@startuml sequence-checkin
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #333333
+  LifeLineBorderColor #666666
+}
+
+actor "Пассажир" as Pax
+actor "Сотрудник\nрегистрации" as Staff
+participant "CheckInDesk" as Desk
+participant "Passenger" as User
+participant "Baggage" as Piece
+participant "Flight" as Flight
+
+Staff -> Desk : acceptPiece(passenger, piece, flight, payment)
+activate Desk
+Desk -> User : hasTicketFor(flight)
+User --> Desk : true
+note right : правила 1, 8 — билет действителен,\nрейс входит в маршрут
+Desk -> Flight : isCheckInOpen()
+Flight --> Desk : true
+note right : правило 9 — регистрация открыта
+Desk -> Piece : excessFee(ticketNorm)
+Piece --> Desk : fee
+alt fee == 0 (место в норме тарифа, правило 3)
+  Desk -> Piece : acceptAtCheckIn(ticketNorm)
+else fee > 0 и оплата (сценарий 2, шаги 2-4)
+  Desk -> Piece : acceptAtCheckIn(ticketNorm)
+  Desk -> Desk : фиксация оплаты сбора
+else fee > 0 и отказ от оплаты (сценарий 2, шаг 5)
+  Desk --> Staff : место не принимается, остаётся у пассажира
+end
+Desk -> Piece : setOwner(passenger)
+note right : правило 1 — место связано с пассажиром
+Desk -> Flight : addBaggage(piece)
+note right : правило 7 — вместимость отсека
+Desk -> User : addStub(tagNumber)
+note right : правило 10 — отрывная часть у пассажира
+deactivate Desk
+@enduml
