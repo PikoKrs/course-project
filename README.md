@@ -88,6 +88,17 @@ report/ — отчёты по работам (pdf)
     javac -encoding UTF-8 -d out java/src/baggage/*.java
     java -Dfile.encoding=UTF-8 -cp out baggage.Main
 
+### Быстрый запуск (Windows, без настройки кодировки)
+
+    run-app.cmd   — интерактивное приложение курсового проекта (можно двойным кликом)
+    run-labs.cmd  — демонстрация лабораторных (baggage.Main)
+
+Батники сами включают UTF-8 в консоли (chcp 65001), при необходимости собирают
+проект и запускают приложение. Вручную — в cmd перед запуском выполните
+`chcp 65001` (кодировка консоли и вывода Java должны совпадать, иначе
+появляются «крокозябры»); в PowerShell аргумент записывается в кавычках:
+`java "-Dfile.encoding=UTF-8" -cp out baggage.BaggageApp`.
+
 ### Java — приложение курсового проекта (консольное меню)
 
     javac -encoding UTF-8 -d out java/src/baggage/*.java
