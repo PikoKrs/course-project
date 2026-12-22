@@ -1,0 +1,61 @@
+@startuml sequence-processing
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #333333
+  LifeLineBorderColor #666666
+}
+
+actor "Сотрудник\nслужбы авиационной\nбезопасности" as Sec
+participant "ScreeningPoint" as Scr
+participant "Baggage" as Piece
+participant "SortingSystem" as Sort
+participant "Flight" as Flight
+participant "DeliveryBelt" as Belt
+participant "BaggageOffice" as Office
+actor "Пассажир" as Pax
+
+' ---------- Досмотр (сценарий 3) ----------
+Sec -> Scr : inspect(piece, found)
+activate Scr
+Scr -> Piece : markStatus(SCREENING)
+alt found == null — запрещённых предметов нет
+  Scr -> Piece : markScreeningPassed()
+else предмет устранимый, пассажир убрал (шаг 5а)
+  Scr -> Piece : clearProhibitedItem()
+  Scr -> Piece : markScreeningPassed()
+  note right : правило 6 — повторный досмотр пройден
+else отказ устранить нарушение (шаг 5б)
+  Scr -> Piece : markStatus(REMOVED)
+  Scr -> Flight : removeBaggage(tagNumber)
+  Scr -> Pax : уведомление
+else опасный груз (шаг 5в) / запрещён к обороту (шаг 5г, правило 14)
+  Scr -> Piece : confiscate()
+  Scr -> Flight : removePassengerBaggage(passenger)
+  note right : правило 13 — все места пассажира\nснимаются с рейса
+end
+deactivate Scr
+
+' ---------- Сортировка и загрузка (UC-2, UC-3) ----------
+Sort -> Piece : scanBarcode()
+Sort -> Piece : markStatus(SORTED)
+note right : правило 5 — только после досмотра
+Flight -> Piece : markStatus(LOADED)
+Flight -> Piece : markStatus(IN_TRANSIT)
+
+' ---------- Выдача (UC-4, сценарии 1 и 5) ----------
+Belt -> Piece : verifyStub(stubNumber)
+note right : правило 10 — сверка с отрывной частью
+alt номера сверились (или открыт акт — исключение правила 10)
+  Belt -> Piece : markStatus(ISSUED)
+  Belt -> Pax : takeStub(tagNumber)
+  Belt -> Office : closeReportsFor(piece, ...)
+  note right : правило 11 — акт закрывается\nпосле выдачи места
+  opt пассажир обнаружил повреждение (сценарий 5)
+    Pax -> Belt : заявление о повреждении
+    Belt -> Office : openReport(piece, DAMAGE, ...)
+    Belt -> Piece : markDamaged()
+  end
+else номера не сверились и акта нет
+  Belt --> Pax : отказ в выдаче
+end
+@enduml

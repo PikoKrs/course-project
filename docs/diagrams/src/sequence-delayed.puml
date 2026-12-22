@@ -1,0 +1,46 @@
+@startuml sequence-delayed
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #333333
+  LifeLineBorderColor #666666
+}
+
+participant "SortingSystem" as Sort
+participant "Baggage" as Piece
+participant "BaggageOffice" as Office
+participant "LossReport" as Report
+participant "Flight" as Courier
+participant "DeliveryBelt" as Belt
+actor "Пассажир" as Pax
+
+' ---------- Сценарий 4: задержка стыковочного багажа ----------
+Sort -> Piece : markStatus(DELAYED)
+note right : место не поступило на загрузку\nстыковочного рейса, шаг 2-3
+Sort -> Office : openReport(piece, DELAY, reason)
+activate Office
+Office -> Report : <<create>>
+Office -> Pax : notifyPassenger(...)
+note right : шаг 4 — акт о розыске,\nпассажир уведомляется (правило 11)
+' ---------- Досыл ближайшим рейсом ----------
+Office -> Courier : isCheckInOpen()
+Courier --> Office : true
+Office -> Courier : addBaggage(piece)
+note right : правила 7, 9
+Office -> Piece : markStatus(IN_TRANSIT)
+note right : шаг 5 — досыл ближайшим рейсом
+Office -> Pax : notifyPassenger(...)
+deactivate Office
+
+' ---------- Выдача по акту ----------
+Belt -> Piece : verifyStub(stubNumber)
+Belt -> Office : hasOpenReport(piece)
+Office --> Belt : true
+note over Belt : номера не сверились, но есть\nоткрытый акт — исключение правила 10
+Belt -> Piece : markStatus(ISSUED)
+Belt -> Office : closeReportsFor(piece, "место выдано пассажиру")
+activate Office
+Office -> Report : close(resolution)
+note right : правило 11 — акт закрывается\nпосле фактической выдачи
+deactivate Office
+Belt -> Pax : место доставлено пассажиру
+@enduml

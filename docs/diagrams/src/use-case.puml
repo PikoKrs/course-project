@@ -1,0 +1,41 @@
+@startuml use-case
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor White
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam actor {
+  BorderColor #333333
+}
+
+actor "Сотрудник\nрегистрации" as Reg
+actor "Сотрудник службы\nавиационной безопасности" as Sec
+actor "Сотрудник\nбагажной службы" as Bag
+actor "Сортировочный\nконвейер" as Conv
+
+rectangle "Автоматизированная система контроля и обработки багажа" {
+  usecase "UC-1. Принять место багажа\nна рейс" as UC1
+  usecase "UC-2. Провести досмотр\nместа багажа" as UC2
+  usecase "UC-3. Загрузить место багажа\nв рейс" as UC3
+  usecase "UC-4. Выдать место багажа\nпассажиру" as UC4
+  usecase "UC-5. Оформить акт о розыске" as UC5
+  usecase "UC-6. Переоформить место багажа\nна другой рейс" as UC6
+  usecase "Зарегистрировать\nбагажную бирку" as IncTag
+  usecase "Начислить сбор\nза сверхнорматив" as ExtFee
+  usecase "Снять место багажа\nс рейса" as ExtRemove
+}
+
+Reg -- UC1
+Reg -- UC6
+Sec -- UC2
+Conv -- UC3
+Bag -- UC4
+Bag -- UC5
+
+UC1 ..> IncTag : <<include>>
+UC6 ..> IncTag : <<include>>
+ExtFee ..> UC1 : <<extend>>\n[вес или габариты выше\nнормы провоза билета;\nсценарий 2]
+ExtRemove ..> UC2 : <<extend>>\n[обнаружен запрещённый предмет;\nсценарий 3, правила 6, 12, 13]
+@enduml
